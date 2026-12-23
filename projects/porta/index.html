@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Porta: a computer built from one kind of gate</title>
+<meta name="description" content="A working 16-bit processor made only of NAND gates, running its own operating system with windows, an editor and a graphing calculator.">
+<style>
+@font-face{font-family:Sofia;src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/sofia-sans-semi-condensed@5/files/sofia-sans-semi-condensed-latin-wght-normal.woff2) format('woff2');font-weight:1 1000;font-display:swap}
+@font-face{font-family:Sometype;src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/sometype-mono@5/files/sometype-mono-latin-wght-normal.woff2) format('woff2');font-weight:400 700;font-display:swap}
+:root{--ink:#1B2440;--soft:#55607C;--line:#CBD5E3;--desk:#E6ECF3;--blue:#1F4FD8;--rose:#D9266A;--green:#0F7A57}
+*{box-sizing:border-box;margin:0}
+body{font:17px/1.45 Sofia,system-ui,sans-serif;color:var(--ink);background:#fff;height:100dvh;display:grid;grid-template:auto minmax(0,1fr) auto/auto minmax(0,1fr);grid-template-areas:"top top" "side chip" "deck deck"}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+header{grid-area:top;display:flex;align-items:center;gap:22px;background:var(--ink);color:#fff;padding:0 20px;min-height:50px}
+h1{font-size:25px;line-height:1;font-weight:800;letter-spacing:-.01em}
+header p{font-size:16px;color:#C3CCE0;margin-left:-8px}
+header a{color:inherit;text-underline-offset:3px;font-size:16px}
+.programs{display:flex;align-self:stretch;margin-left:auto}
+.programs button{background:none;border:0;border-bottom:3px solid transparent;padding:3px 13px 0;cursor:pointer;font-weight:600;font-size:16px;color:#C3CCE0}
+.programs [aria-pressed=true]{border-bottom-color:#FFDD80;color:#fff}
+header .link{background:none;border:0;padding:6px 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:16px}
+header :focus-visible,.stage :focus-visible{outline-color:#FFDD80}
+aside{grid-area:side;width:320px;display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
+.live aside,.live .side{display:none}
+.about{padding:14px 20px;color:var(--soft)}
+ol{list-style:none;padding:0 0 20px;overflow:auto;flex:1;min-height:0;font:14px/1.35 Sometype,ui-monospace,monospace;border-top:1px solid var(--line)}
+ol li{display:grid;grid-template-columns:34px 1fr;padding:4px 16px 4px 12px;column-gap:10px}
+ol i{font-style:normal;color:#6B7690;text-align:right}
+ol span{font:15px/1.3 Sofia,system-ui,sans-serif;color:var(--soft);grid-column:2}
+ol [data-c]{color:var(--ink)}ol [data-c] *{color:var(--ink)}ol [data-c="0"]{background:#FFDD80}ol [data-c="1"]{background:#D8CAFF}ol [data-c="2"]{background:#B4E6EE}ol [data-c="3"]{background:#FFC7B8}
+.typing{display:none;font-size:15px}.typing input{font:16px Sofia,sans-serif;height:44px;width:100%;border:1.5px solid var(--ink);padding:0 12px;border-radius:0}
+#stage{grid-area:chip;position:relative;background:var(--desk);min-width:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none;display:block}
+canvas:active{cursor:grabbing}canvas:focus-visible{outline-width:2px;outline-offset:-2px}
+#small{display:none;position:absolute;top:10px;right:10px;border:0;background:rgb(23 19 29/.75);color:#fff;padding:9px 14px;cursor:pointer;font-weight:650}
+.big #stage{position:fixed;inset:0;z-index:5;background:#000}.big canvas:focus-visible{outline:0}
+@media(hover:none){.big #small{display:block}}
+.levels{display:flex;flex:none;border:1px solid var(--line)}
+.levels button{background:none;border:0;padding:0 12px;height:44px;cursor:pointer;font-weight:600;font-size:16px}
+.levels button+button{border-left:1px solid var(--line)}
+.levels [aria-pressed=true]{background:var(--ink);color:#fff}
+.arrows{display:none;grid-template-columns:repeat(4,1fr);gap:8px;margin:0}
+.arrows button{height:54px;min-width:54px;border:1.5px solid var(--ink);background:#fff;font-size:22px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.deck{grid-area:deck;border-top:1px solid var(--line);padding:10px 20px;display:flex;gap:20px;align-items:center;min-height:82px}
+.say{flex:1;min-width:0}.say b{display:block;font-size:18px;line-height:1.25}.say p{max-width:70ch;font-size:16px;line-height:1.35;min-height:2.7em}
+.controls{display:flex;gap:8px;align-items:center;flex:none}
+.controls button,.controls select{height:46px;padding:0 15px;border:1.5px solid var(--ink);background:#fff;border-radius:0;cursor:pointer;font-weight:650;white-space:nowrap}
+.controls .main{background:var(--blue);border-color:var(--blue);color:#fff;min-width:80px}
+.controls button:disabled{opacity:.45;cursor:default}
+dialog{overscroll-behavior:contain;border:0;padding:32px 36px;max-width:660px;width:calc(100% - 32px);max-height:calc(100dvh - 48px);margin:auto;color:inherit}
+dialog::backdrop{background:rgb(27 36 64/.55)}
+dialog h2{font-size:32px;line-height:1.1;margin-bottom:14px}dialog h3{margin:18px 0 4px;font-size:19px}dialog a{color:var(--blue)}dialog p+p{margin-top:8px}
+dialog .controls{margin-top:22px}
+@media(max-width:1380px){.deck{flex-wrap:wrap;row-gap:10px}.say{flex-basis:100%}.say p{max-width:none;min-height:1.35em}.controls{margin-left:auto}}
+@media(max-width:1080px){header p{display:none}}
+@media(max-width:860px){
+ body{display:flex;flex-direction:column;height:auto;min-height:100dvh}
+ header{flex-wrap:wrap;gap:0 18px;padding:10px 16px 0}.programs{order:3;width:100%;margin:6px -16px 0;width:calc(100% + 32px)}.programs button{flex:1;padding:10px 4px 9px}header .link{margin-left:auto}
+ #stage{height:62.5vw;min-height:244px}body:not(.live) #stage,.zoomed #stage{height:50svh;min-height:330px}
+ .deck{flex-direction:column;align-items:stretch;gap:12px;padding:12px 16px 14px}.say{order:3;flex:none;min-height:88px}.controls{display:grid;grid-template-columns:1fr 1fr;margin:0}.controls>*{width:100%}
+ .levels button{flex:1 1 auto;padding:0 2px;font-size:15px}
+ aside{width:auto;border:0}.about{padding:12px 16px}ol{max-height:340px;flex:none}
+ .keys .arrows{display:grid}
+ dialog{padding:24px 20px}
+}
+@media(hover:none){.keys .arrows,.system .arrows{display:grid}.system .typing{display:block}}
+@media(max-width:860px){.system .arrows{display:grid}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Porta</h1><p>A computer built from <span id="count">10,328</span> NAND gates</p>
+  <div class="programs" role="group" aria-label="Program"></div>
+  <button class="link" id="how">How it works</button>
+  <a href="../../index.html">Jeton Xara</a>
+</header>
+<aside>
+  <p class="about" id="about"></p>
+  <ol id="code" tabindex="0" aria-label="The program"></ol>
+</aside>
+<div id="stage" class="stage">
+  <canvas id="view" tabindex="0" role="img" aria-label="Vatra's screen and the drawing of the chip. Drag to move, scroll or pinch to zoom."></canvas>
+  <button id="small">Close</button>
+</div>
+<div class="deck">
+  <div class="arrows"><button aria-label="Left" data-key="-1">←</button><button aria-label="Up" data-key="-32">↑</button><button aria-label="Down" data-key="32">↓</button><button aria-label="Right" data-key="1">→</button></div>
+  <label class="typing">Type here for the program<input id="typing" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="send"></label>
+  <div class="say" role="status"><b id="title"></b><p id="text"></p></div>
+  <div class="levels" role="group" aria-label="Zoom to"></div>
+  <div class="controls">
+    <button id="full">Full screen</button>
+    <button class="main" id="run">Run</button>
+    <button id="step">One tick</button>
+    <button id="follow">Follow one</button>
+    <select id="speed" aria-label="Speed"><option value="full">Full speed</option><option value="gates">Only gates</option><option value="steps">Two ticks a second</option><option value="slow">Gate by gate</option></select>
+  </div>
+</div>
+<dialog id="help" aria-labelledby="hh">
+  <h2 id="hh" tabindex="-1" style="outline:0">One part, used <span id="count2"></span> times</h2>
+  <p>A NAND gate has two inputs. Its output is 0 only when both inputs are 1. That is all it can do. Joined in the right way, NAND gates can add, choose, compare and remember, and that is enough for a whole processor.</p>
+  <h3>Four at once</h3>
+  <p>An instruction needs four stages: fetch, read, work and keep. Porta does not wait for one to finish. While the first is being kept, the second is at work, the third is being read and the fourth is being fetched. Each one has its own colour, so you can watch them move along.</p>
+  <p style="margin-top:8px">That causes trouble when a program might jump, because nobody knows yet which instruction comes next. So Porta guesses, using what happened the last few times. A right guess costs nothing. A wrong one throws away two instructions.</p>
+  <h3>It can multiply</h3>
+  <p>The biggest block is the multiplier. It lays out all 256 small products of two 16-bit numbers at once, squeezes them together with about 200 small adders that never wait for a carry, and finishes the sum one stage later.</p>
+  <h3>Vatra</h3>
+  <p>Vatra means hearth. It is the operating system: windows, a start menu with search, a file list, a code editor, a calculator that draws graphs, a monitor, settings and a drawing program. Up to five programs of yours can run next to them, and when one makes a mistake, only that one stops. Vatra is written in a low-level form of Fillo, and a compiler made for Porta turns it into machine code.</p>
+  <h3>It understands its own language</h3>
+  <p>The programs on the disk are ordinary <a href="../fillo/index.html">Fillo</a> text. When you open one, Vatra translates it on the chip, letter by letter. The tests compare its result with the compiler from the Fillo page, and the two are the same word for word.</p>
+  <h3>Numbers</h3>
+  <p>The processor only knows whole numbers of 16 bits. Vatra builds real ones out of them, with 32 bits and a floating point: whole numbers are exact up to about 4 billion, and others keep about nine digits. Sine, logarithms and powers are worked out from there.</p>
+  <h3>What you see</h3>
+  <p>Press Computer to see the chip. Each pair of rows handles one of the 16 bits. Strong colours carry a 1 and pale colours carry a 0. Blue wires run across, pink wires run up and down, and green shapes are gates.</p>
+  <h3>What is real, and what is not?</h3>
+  <p>Choose Only gates, and nothing but the gates runs Vatra's instructions. The page turns the list of gates into WebAssembly. At full speed, an ordinary emulator of the same processor does most of the work and keeps handing its exact state to the gates. The small programs always run on the gates alone.</p>
+  <p>The memory, the disk and the graphics unit are simulated as one block each, not as gates. The graphics unit has its own memory, and it draws smooth shapes and letters when Vatra asks for them, like the graphics chip in a real computer.</p>
+  <h3>How it was checked</h3>
+  <p>The same programs run on the gates and on a separate, ordinary emulator, and every finished instruction must match. That includes more than 70,000 random instructions, many of them chosen to get in each other's way. The numbers are compared with JavaScript's in more than 140,000 checks.</p>
+  <p style="margin-top:14px">Read <a href="cpu.js">the processor</a>, <a href="gates-wasm.js">how the gates become WebAssembly</a>, <a href="layout.js">how the gates are placed and wired</a>, <a href="programs.js">the programs</a>, <a href="test.js">the tests and the speed measurement</a>, Vatra in four parts (<a href="vatra-numbers.js">numbers</a>, <a href="vatra-core.js">core</a>, <a href="vatra-desk.js">desktop</a>, <a href="vatra-apps.js">programs</a>), <a href="gpu.js">the graphics unit</a>, <a href="low.js">the compiler that translates it</a> or <a href="test-vatra.js">its tests</a>.</p>
+  <div class="controls"><button class="main" id="close">Close</button></div>
+</dialog>
+<script src="../fillo/words.js"></script>
+<script src="../fillo/fillo.js"></script>
+<script src="../fillo/lessons.js"></script>
+<script src="cpu.js"></script>
+<script src="letters.js"></script>
+<script src="gpu.js"></script>
+<script src="low.js"></script>
+<script src="vatra-numbers.js"></script>
+<script src="vatra-core.js"></script>
+<script src="vatra-desk.js"></script>
+<script src="vatra-apps.js"></script>
+<script src="vatra.js"></script>
+<script src="apps.js"></script>
+<script src="layout.js"></script>
+<script src="gates-wasm.js"></script>
+<script src="programs.js"></script>
+<script src="view.js"></script>
+</body>
+</html>
