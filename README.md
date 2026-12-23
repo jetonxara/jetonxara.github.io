@@ -6,6 +6,7 @@ My portfolio website and the concept projects in it. Everything is plain HTML, C
 
 | Project | What it does |
 |---|---|
+| [Porta](projects/porta) | A 16-bit computer built from 10,328 NAND gates, with its own operating system: windows, a code editor, a graphing calculator and a Fillo compiler that runs on the chip |
 | [Fillo](projects/fillo) | A programming language in Albanian that works like Python, with its own compiler, virtual machine, lessons and guide. A small neural network, trained from zero, writes Fillo code from questions in Albanian or English. Programs can be exported to Python |
 | [Timon](projects/timon) | A small neural network that teaches itself to drive in 3D. Finished 287 of 300 unseen tracks |
 | [Fije](projects/clothing-shop) | Online clothing shop with colours, sizes, cart and a demo checkout |
