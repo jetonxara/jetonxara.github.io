@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fillo: mëso të programosh në shqip</title>
+<meta name="description" content="A programming language in Albanian that works like Python, with its own compiler, lessons, a drawing area and a helper that writes code.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/atkinson-hyperlegible-next/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/atkinson-hyperlegible-mono/index.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="app">
+<div class="concept"><span data-t="concept"></span><a href="../../index.html" data-t="back"></a></div>
+<header>
+  <a class="logo" href="index.html">Fillo</a>
+  <nav><a href="index.html" aria-current=page data-t="program"></a><a href="guida.html" data-t="guide"></a></nav>
+  <p data-t="tagline"></p>
+  <div class="lang" role="group" aria-label="Gjuha / Language"><button data-lang="sq">Shqip</button><button data-lang="en">English</button></div>
+</header>
+<div class="weave" id="weave" aria-hidden="true"></div>
+<main>
+  <section class="learn">
+    <div class="tabs" role="tablist"><button role="tab" id="tab-lessons" aria-controls="panel-lessons" aria-selected="true" data-t="lessonsTab"></button><button role="tab" id="tab-helper" aria-controls="panel-helper" aria-selected="false" tabindex="-1" data-t="helperTab"></button></div>
+    <div class="panel" id="panel-lessons" role="tabpanel" aria-labelledby="tab-lessons">
+      <h1 id="lesson-title"></h1>
+      <p id="lesson-text"></p>
+      <p class="task" id="lesson-task"></p>
+      <button class="next" id="next"></button>
+      <h2 data-t="all"></h2><ol id="lessons"></ol>
+      <h2 data-t="examples"></h2><ul id="examples"></ul>
+    </div>
+    <div class="panel helper" id="panel-helper" role="tabpanel" aria-labelledby="tab-helper" hidden>
+      <div class="chat" id="chat" role="log" tabindex="0"></div>
+      <form id="ask-helper"><input id="wish" autocomplete="off" maxlength="200"><button data-t="ask"></button></form>
+    </div>
+  </section>
+
+  <section class="write">
+    <div class="tools">
+      <button class="run" id="run"></button><button id="step" data-t="step"></button>
+      <label><span data-t="speed"></span> <select id="speed"><option value="slow"></option><option value="normal"></option><option value="fast"></option></select></label>
+    </div>
+    <p class="explain" id="explain" role="status"></p>
+    <div class="editor"><div class="gutter" aria-hidden="true"><div id="gutter"></div></div>
+      <div class="paper"><div class="mark" id="mark"></div><pre id="paint" aria-hidden="true"></pre>
+        <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off"></textarea></div></div>
+    <div class="extra"><button id="undo" class="undo" data-t="undo" hidden></button><button id="tidy" data-t="tidy"></button><button id="python" data-t="python"></button><button id="share" data-t="share"></button></div>
+  </section>
+
+  <section class="see">
+    <div class="stage"><canvas id="stage" width="800" height="800" tabindex="0"></canvas>
+      <svg id="turtle" viewBox="-20 -20 40 40" aria-hidden="true"><g fill="#2F8A55"><circle cx="0" cy="-13" r="5"/><ellipse cx="-9" cy="-7" rx="4" ry="5" transform="rotate(-40 -9 -7)"/><ellipse cx="9" cy="-7" rx="4" ry="5" transform="rotate(40 9 -7)"/><ellipse cx="-8" cy="8" rx="3.5" ry="4.5" transform="rotate(35 -8 8)"/><ellipse cx="8" cy="8" rx="3.5" ry="4.5" transform="rotate(-35 8 8)"/></g><ellipse cx="0" cy="0" rx="9.5" ry="11" fill="#1F5F3B"/><path d="M0-7l5 3.5v6L0 6l-5-3.5v-6z" fill="#6DB68A"/></svg></div>
+    <div class="pad" id="pad" hidden><button data-key="majtas" aria-label="majtas">◀</button><button data-key="lart" aria-label="lart">▲</button><button data-key="poshte" aria-label="poshtë">▼</button><button data-key="djathtas" aria-label="djathtas">▶</button></div>
+    <div class="output" id="output" role="log" tabindex="0"></div>
+    <form class="ask" id="ask" hidden><label for="reply" id="question"></label><div><input id="reply" autocomplete="off"><button data-t="answer"></button></div></form>
+    <h3 data-t="memory"></h3><dl id="memory"></dl>
+  </section>
+</main>
+<dialog id="python-box" aria-label="Python"><p data-t="pythonText"></p><pre id="python-code" tabindex="0"></pre><div><button id="python-copy"></button><button id="python-close" data-t="close"></button></div></dialog>
+<script src="words.js"></script><script src="fillo.js"></script><script src="python.js"></script><script src="lessons.js"></script>
+<script src="ai/recipes.js"></script><script src="ai/brain.js"></script><script src="ai/helper.js"></script>
+<script src="common.js"></script><script src="app.js"></script>
+</body>
+</html>
