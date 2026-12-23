@@ -1,0 +1,1362 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Vale &amp; Orsett | Lawyers · Tirana</title>
+    <link rel="icon" href="data:," />
+    <style>
+      @font-face {
+        font-family: 'Libre Caslon Display';
+        font-weight: 400;
+        font-display: swap;
+        src: url('https://cdn.jsdelivr.net/npm/@fontsource/libre-caslon-display/files/libre-caslon-display-latin-400-normal.woff2')
+          format('woff2');
+      }
+      @font-face {
+        font-family: 'Libre Caslon Text';
+        font-weight: 400;
+        font-display: swap;
+        src: url('https://cdn.jsdelivr.net/npm/@fontsource/libre-caslon-text/files/libre-caslon-text-latin-400-normal.woff2')
+          format('woff2');
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body,
+      h1,
+      h2,
+      h3,
+      p,
+      figure {
+        margin: 0;
+      }
+      body {
+        line-height: 1.5;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 4px;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+        min-width: 0;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button {
+        background: none;
+        border: none;
+        padding: 0;
+      }
+      a,
+      button {
+        touch-action: manipulation;
+      }
+      button:disabled {
+        cursor: not-allowed;
+      }
+      :focus-visible {
+        outline: 3px solid currentColor;
+        outline-offset: 4px;
+      }
+      svg {
+        display: block;
+        max-width: 100%;
+      }
+      .wrap,
+      .credit {
+        width: min(88%, 1320px);
+        margin: auto;
+      }
+      .credit,
+      header,
+      nav,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+      .credit {
+        font:
+          13px/36px Arial,
+          sans-serif;
+        gap: 4px;
+      }
+      header {
+        min-height: 86px;
+      }
+      nav {
+        gap: clamp(18px, 3vw, 56px);
+      }
+      nav a {
+        text-decoration: none;
+      }
+      nav a:hover {
+        text-decoration: underline;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 22px;
+        padding: 14px 24px;
+        text-decoration: none;
+        min-height: 50px;
+      }
+      .btn:focus-visible {
+        outline: 3px double;
+        box-shadow: 0 0 0 7px var(--focus);
+      }
+      .grid,
+      form {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+      }
+      .full {
+        grid-column: 1/-1;
+      }
+      label {
+        display: block;
+      }
+      input,
+      select,
+      textarea {
+        display: block;
+        width: 100%;
+        background: white;
+        color: #151515;
+        border: 1px solid #777;
+        padding: 12px;
+        margin-top: 6px;
+        border-radius: 0;
+      }
+      textarea {
+        resize: vertical;
+      }
+      .error {
+        display: block;
+        font-size: 15px;
+        font-weight: bold;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 740px) {
+        .wrap,
+        .credit {
+          width: 90%;
+        }
+        .credit {
+          font-size: 12px;
+        }
+        header {
+          min-height: 70px;
+        }
+        .grid,
+        form {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *:before,
+        *:after {
+          animation: none !important;
+          transition: none !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      :root {
+        --ink: #12302a;
+        --paper: #e9ece6;
+        --gold: #b08d4a;
+        --focus: var(--gold);
+        --display: 'Libre Caslon Display', 'Times New Roman', serif;
+      }
+      body {
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          16px/1.65 'Libre Caslon Text',
+          Georgia,
+          serif;
+      }
+      .mast,
+      footer {
+        background: var(--ink);
+        color: white;
+      }
+      header {
+        border-bottom: 1px solid #ffffff45;
+      }
+      .logo {
+        font: 34px var(--display);
+        letter-spacing: -1px;
+      }
+      .logo span,
+      h2 span,
+      .number {
+        color: var(--gold);
+      }
+      nav {
+        font-size: 15px;
+      }
+      h1,
+      h2,
+      h3 {
+        font: 400 clamp(54px, 6.55vw, 114px)/1.02 var(--display);
+        letter-spacing: -0.035em;
+        text-wrap: balance;
+      }
+      h1 {
+        margin: 22px 0 36px;
+      }
+      .place {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .place:before {
+        content: '';
+        width: 52px;
+        height: 1px;
+        background: var(--gold);
+      }
+      .btn {
+        background: var(--ink);
+        color: white;
+        border: 1px solid var(--gold);
+      }
+      .hero .btn {
+        background: var(--paper);
+        color: var(--ink);
+        border: none;
+      }
+      .btn:hover,
+      .hero .btn:hover {
+        background: #dec593;
+        color: var(--ink);
+      }
+      .btn:after,
+      .choices button:after {
+        content: '→';
+        font: 24px Georgia;
+      }
+      section {
+        padding: 78px 0;
+      }
+      h2 {
+        font-size: clamp(44px, 4.6vw, 80px);
+        margin-bottom: 42px;
+      }
+      h3 {
+        font-size: 36px;
+      }
+      .grid {
+        gap: 6vw;
+      }
+      .choices button,
+      details {
+        width: 100%;
+        text-align: left;
+        border-top: 1px solid #12302a55;
+        padding: 18px 0;
+      }
+      .choices button {
+        display: flex;
+        justify-content: space-between;
+        font-size: 19px;
+        align-items: center;
+      }
+      .choices button:is(:hover, [aria-pressed='true']) {
+        padding-inline: 16px;
+        background: var(--ink);
+        color: white;
+      }
+      .choices button[aria-pressed='true']:after {
+        color: #e7ca90;
+      }
+      .answer {
+        background: white;
+        padding: clamp(24px, 3vw, 50px);
+        border-top: 3px solid var(--gold);
+      }
+      .answer p {
+        margin: 14px 0;
+      }
+      .answer a {
+        display: inline-block;
+        margin-top: 10px;
+      }
+      .white {
+        background: white;
+      }
+      summary {
+        cursor: pointer;
+        font: 32px var(--display);
+      }
+      details p {
+        margin-top: 12px;
+      }
+      .team,
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 28px;
+      }
+      article {
+        border-top: 1px solid var(--gold);
+        padding: 25px 0;
+      }
+      article h3 {
+        margin: 18px 0 12px;
+        font-size: 32px;
+      }
+      article svg {
+        color: var(--gold);
+        width: 86px;
+      }
+      article p + p {
+        margin-top: 22px;
+        font-size: 14px;
+      }
+      .number {
+        color: var(--ink);
+        font: 40px var(--display);
+      }
+      .error {
+        color: #9b2222;
+      }
+      footer {
+        padding: 36px 0;
+      }
+      footer p {
+        margin-top: 20px;
+        font-size: 14px;
+      }
+      @media (max-width: 940px) {
+        .team,
+        .steps {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 740px) {
+        .logo {
+          font-size: 27px;
+        }
+        nav a:first-child {
+          display: none;
+        }
+        nav {
+          font-size: 14px;
+          gap: 14px;
+        }
+
+        h1 {
+          font-size: clamp(43px, 12vw, 70px);
+          margin: 16px 0 24px;
+        }
+
+        section {
+          padding: 46px 0;
+        }
+        h2 {
+          margin-bottom: 28px;
+        }
+        .team,
+        .steps {
+          gap: 14px;
+        }
+        article h3 {
+          font-size: 27px;
+        }
+        article {
+          font-size: 14px;
+        }
+      }
+      @media (max-width: 370px) {
+        nav a:nth-child(2) {
+          display: none;
+        }
+      }
+
+      :root {
+        --paper: #f4f3ed;
+        --brass: #dfc592;
+      }
+      .credit {
+        font-size: 12px;
+        line-height: 32px;
+      }
+      .mast {
+        position: relative;
+        isolation: isolate;
+        background: #071d18;
+        color: #fffdf4;
+      }
+      .mast:before,
+      .mast:after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+      }
+      .mast:before {
+        background: url('images/law-1.webp') right 40% / 83% auto no-repeat;
+        filter: brightness(var(--exposure, 1));
+        transition: filter 0.55s;
+      }
+      .mast:after {
+        background:
+          linear-gradient(90deg, #071d18 0%, #071d18f5 17%, #071d18c9 34%, #06191140 63%, transparent 85%),
+          linear-gradient(#00130edb, transparent 30%, transparent 78%, #03110de0);
+      }
+      header {
+        height: 100px;
+      }
+      header .logo {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        font-size: 36px;
+      }
+      .logo svg {
+        color: var(--brass);
+      }
+      nav,
+      .place,
+      .base,
+      .btn,
+      footer p,
+      .answer p,
+      article p,
+      details p,
+      form,
+      #contact p {
+        font:
+          16px/1.6 Arial,
+          sans-serif;
+      }
+      nav {
+        font-size: 15px;
+      }
+      nav a:last-child {
+        border-left: 1px solid #ffffff66;
+        padding-left: 32px;
+      }
+      .hero {
+        min-height: clamp(550px, 44vw, 780px);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .intro {
+        padding: clamp(70px, 6.2vw, 110px) 0 55px;
+      }
+      h1 {
+        margin: 24px 0 38px;
+        font-size: clamp(66px, 7.1vw, 140px);
+        line-height: 1;
+        letter-spacing: -0.045em;
+        text-wrap: initial;
+      }
+      h1 em {
+        color: #f1dfbf;
+        font-family: 'Libre Caslon Text', 'Times New Roman', serif;
+        letter-spacing: -0.052em;
+        font-size: 0.96em;
+      }
+      .place {
+        font-size: 16px;
+        letter-spacing: 0.02em;
+      }
+      .place:before {
+        background: var(--brass);
+      }
+      .hero .btn {
+        background: var(--brass);
+        padding: 15px 25px;
+        gap: 36px;
+      }
+      .hero .btn:hover {
+        background: white;
+      }
+      .base {
+        padding-bottom: 32px;
+        font-size: 14px;
+      }
+      .base a {
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+        text-decoration: none;
+      }
+      .base span {
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        border: 1px solid #fff7;
+        border-radius: 50%;
+        font-size: 19px;
+      }
+      .base a:hover span {
+        border-color: white;
+      }
+      #guide {
+        padding-block: clamp(52px, 6.5vw, 115px);
+      }
+      #guide h2 {
+        margin-bottom: 56px;
+      }
+      .choices button {
+        font: 27px var(--display);
+        letter-spacing: -0.015em;
+        padding: 21px 4px;
+      }
+      .choices button[aria-pressed='true'],
+      .choices button:hover {
+        background: transparent;
+        color: var(--ink);
+        padding-inline: 4px;
+      }
+      .choices button[aria-pressed='true'] {
+        font-style: italic;
+        border-top: 2px solid var(--gold);
+      }
+      .choices button:hover:after {
+        transform: translateX(-8px);
+      }
+      .choices button[aria-pressed='true']:after {
+        color: var(--ink);
+      }
+      .answer {
+        background: var(--ink);
+        color: var(--paper);
+        border: none;
+        scroll-margin: 16px;
+      }
+      .answer a {
+        color: var(--brass);
+      }
+      .answer h3 {
+        padding-bottom: 18px;
+        border-bottom: 1px solid #fff4;
+      }
+      .answer p {
+        margin: 22px 0;
+      }
+      .answer .btn {
+        background: var(--brass);
+        color: var(--ink);
+      }
+      #areas details:last-child {
+        border-bottom: 1px solid #12302a55;
+      }
+      #areas summary {
+        list-style: none;
+      }
+      summary:after {
+        content: '+';
+        float: right;
+      }
+      details[open] summary:after {
+        content: '−';
+      }
+      #team article {
+        padding-block: 24px;
+      }
+      #team article h3 {
+        overflow-wrap: anywhere;
+      }
+      #team article svg {
+        height: 78px;
+      }
+      #team article h3 {
+        letter-spacing: -0.01em;
+      }
+      #team article p + p {
+        font-size: 14px;
+      }
+      #contact input,
+      #contact select,
+      #contact textarea {
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid #647670;
+        padding-inline: 0;
+      }
+      #contact input,
+      #contact select {
+        height: 54px;
+      }
+      #contact .btn {
+        border: none;
+      }
+      #contact > div > p {
+        max-width: 400px;
+      }
+      @media (max-width: 980px) {
+        .mast:before {
+          background-size: cover;
+        }
+        header .logo {
+          font-size: 29px;
+        }
+        nav {
+          gap: 16px;
+          font-size: 14px;
+        }
+        nav a:last-child {
+          padding-left: 16px;
+        }
+      }
+      @media (max-width: 740px) {
+        header {
+          height: 78px;
+        }
+        header .logo {
+          gap: 8px;
+          font-size: 26px;
+        }
+        .logo svg {
+          width: 33px;
+        }
+        nav a:not(:last-child) {
+          display: none;
+        }
+        nav a:last-child {
+          border: none;
+          padding: 0;
+        }
+        .mast:before {
+          background-size: auto 100%;
+          background-position: 64% center;
+        }
+        .mast:after {
+          background:
+            linear-gradient(180deg, #04171099, transparent 25%, #041c16d9 59%, #041c16ed 92%),
+            linear-gradient(90deg, #051c16a6, transparent);
+        }
+        .hero {
+          min-height: 560px;
+          justify-content: end;
+        }
+        .intro {
+          padding: 165px 0 50px;
+        }
+        h1 {
+          font-size: clamp(41px, 13.1vw, 78px);
+          margin: 22px 0 32px;
+        }
+        .place {
+          font-size: 14px;
+        }
+        .place:before {
+          width: 32px;
+        }
+        .base {
+          padding-bottom: 26px;
+        }
+        #guide h2 {
+          margin-bottom: 32px;
+        }
+        .choices button {
+          font-size: 24px;
+        }
+        .team article p {
+          font-size: 14px;
+        }
+      }
+      /* Mobile navigation and engraved initials */
+      :root {
+        color-scheme: only light;
+      }
+      #menuToggle {
+        display: none;
+      }
+      nav a:focus-visible,
+      .hero a:focus-visible {
+        outline-color: var(--brass);
+      }
+      #team article {
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+        border-top: 1px solid #b08d4aab;
+      }
+      #team article svg {
+        width: 86px;
+        height: 90px;
+      }
+      #team article h3 {
+        font-size: clamp(27px, 2.25vw, 42px);
+        margin-top: 22px;
+        line-height: 1.1;
+      }
+      #team article p + p {
+        border-top: 1px solid #12302a26;
+        padding: 14px 0;
+        width: 100%;
+        margin-top: 16px;
+      }
+      #team article a,
+      #areas a {
+        font:
+          15px/1.5 Arial,
+          sans-serif;
+        text-decoration: none;
+        border-bottom: 1px solid var(--gold);
+        padding: 6px 0;
+        margin-top: auto;
+      }
+      #team article a:hover,
+      #areas a:hover {
+        border-color: var(--ink);
+      }
+      #team article svg g {
+        transform-origin: 50% 50%;
+        transition: transform 0.55s ease;
+      }
+      #team article:is(:focus-within, :hover) svg g {
+        transform: rotate(17deg);
+      }
+      #areas a {
+        display: inline-block;
+        margin: 12px 0;
+      }
+      #contact #advisor {
+        margin-top: 28px;
+        border-top: 1px solid var(--gold);
+        padding: 20px 0;
+        line-height: 1.6;
+      }
+      #advisor strong {
+        display: block;
+        font: 32px/1.3 var(--display);
+        margin-top: 5px;
+      }
+      #contact #advisor small {
+        font-size: 14px;
+      }
+      .choices button[aria-pressed='true'] {
+        padding-left: 10px;
+      }
+      #contact .error {
+        font-size: 14px;
+      }
+      @media (max-width: 740px) {
+        #menuToggle {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 10px 0;
+          font: 15px Arial;
+        }
+        #menuToggle:after {
+          content: '';
+          width: 21px;
+          height: 7px;
+          border-block: 1px solid;
+        }
+        #menuToggle[aria-expanded='true']:after {
+          height: 0;
+          border-bottom: 0;
+        }
+        .mast header {
+          position: relative;
+          z-index: 4;
+        }
+        #primary {
+          display: none;
+          position: absolute;
+          top: 100%;
+          left: -5.55%;
+          width: 111.1%;
+          background: #0a241e;
+          padding: 10px 5.55% 24px;
+          box-shadow: 0 20px 40px #00161066;
+        }
+        #primary.open {
+          display: grid;
+          gap: 0;
+        }
+        #primary a {
+          display: block;
+          font: 28px var(--display);
+          padding: 16px 0;
+          border-bottom: 1px solid #ffffff40;
+        }
+        #primary a:last-child {
+          color: var(--brass);
+        }
+        #team .team {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+        #team article {
+          display: grid;
+          grid-template-columns: 72px 1fr;
+          gap: 4px 16px;
+        }
+        #team article svg {
+          grid-row: 1/5;
+          width: 70px;
+          height: 80px;
+        }
+        #team article h3 {
+          margin: 0 0 4px;
+          font-size: 30px;
+        }
+        #team article p,
+        #team article a {
+          grid-column: 2;
+        }
+        #team article p + p {
+          margin: 0;
+          border: 0;
+          padding: 0;
+        }
+        #team article a {
+          justify-self: start;
+          padding: 10px 0 5px;
+        }
+        #contact #advisor {
+          margin-top: 18px;
+          padding-bottom: 0;
+        }
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+      @media (max-width: 800px) {
+        button,
+        a,
+        input,
+        select,
+        textarea {
+          touch-action: manipulation;
+        }
+        input,
+        textarea,
+        select {
+          font-size: 16px;
+        }
+        input,
+        textarea {
+          scroll-margin-block: 72px;
+        }
+        footer {
+          padding-bottom: calc(30px + env(safe-area-inset-bottom));
+        }
+        .credit {
+          font-size: clamp(10px, 3vw, 12px);
+        }
+      }
+
+      @media (max-width: 740px) {
+        .hero {
+          min-height: clamp(450px, 66svh, 610px);
+        }
+        .intro {
+          padding: 140px 0 35px;
+        }
+        .mast header {
+          height: 70px;
+        }
+        .base {
+          padding-bottom: 20px;
+        }
+        .place {
+          font-size: 14px;
+        }
+        .hero .btn {
+          font-size: 16px;
+          gap: 20px;
+        }
+        #primary {
+          max-height: calc(100dvh - 105px);
+          overflow: auto;
+        }
+        #primary a {
+          font-size: 25px;
+        }
+        #menuToggle {
+          min-height: 48px;
+        }
+        h2 {
+          font-size: clamp(36px, 10vw, 50px);
+          margin-bottom: 22px;
+        }
+        #guide {
+          padding: 38px 0 44px;
+        }
+        #guide h2 {
+          margin-bottom: 20px;
+        }
+        #guide .grid {
+          gap: 0;
+        }
+        .choices button {
+          font-size: clamp(21px, 5.8vw, 26px);
+          padding: 16px 4px;
+          min-height: 58px;
+        }
+        .choices button:after {
+          content: '+';
+        }
+        .choices button[aria-pressed='true']:after {
+          content: '−';
+        }
+        .choices .answer {
+          margin: 0 0 14px;
+          padding: 22px 18px;
+        }
+        .answer p {
+          margin: 14px 0;
+          font-size: 16px;
+          line-height: 1.48;
+        }
+        .answer h3 {
+          font-size: 31px;
+          line-height: 1.12;
+        }
+        .answer a {
+          padding: 10px 0;
+          margin: 0;
+        }
+        #practice {
+          gap: 6px;
+        }
+        #practice summary {
+          font-size: 27px;
+        }
+        #team article {
+          padding-block: 18px;
+        }
+        .steps {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+        .steps article {
+          display: grid;
+          grid-template-columns: 52px 1fr;
+          align-items: start;
+          gap: 8px;
+          padding: 20px 0;
+        }
+        .steps .number {
+          grid-row: 1/3;
+          font-size: 34px;
+        }
+        .steps h3 {
+          margin: 0;
+          font-size: 28px;
+        }
+        .steps p {
+          grid-column: 2;
+          font-size: 16px;
+        }
+        #contact {
+          padding-block: 36px;
+          gap: 20px;
+        }
+        #contact form {
+          gap: 15px;
+        }
+        #contact label {
+          min-width: 0;
+        }
+        #contact input,
+        #contact select,
+        #contact textarea {
+          font-size: 16px;
+          min-width: 0;
+          max-width: 100%;
+          margin-top: 0;
+        }
+        #contact #advisor {
+          margin: 0 0 16px;
+          padding: 12px 0;
+          border-bottom: 1px solid #12302a35;
+        }
+        #contact #advisor strong {
+          font-size: 27px;
+          margin: 0;
+        }
+        footer .logo {
+          font-size: 25px;
+        }
+      }
+      @media (max-width: 355px) {
+        header .logo {
+          font-size: 22px;
+          gap: 5px;
+        }
+        header .logo svg {
+          width: 26px;
+        }
+        #menuToggle {
+          gap: 6px;
+        }
+        footer .row {
+          flex-wrap: wrap;
+        }
+      }
+    
+      /* Phone and touch: bigger text and easier buttons */
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+      .credit { font-size: 13px; }
+      .credit a, footer a { display: inline-block; padding-block: 9px; }
+      @media (max-width: 800px) {
+        .credit { font-size: 14px; }
+        .credit a, footer a { padding-block: 11px; }
+        input, select, textarea { font-size: 16px !important; } /* stops iPhones from zooming in */
+      }
+      @font-face { font-family: 'Libre Caslon Text'; font-style: italic; font-weight: 400; font-display: swap; src: url('https://cdn.jsdelivr.net/npm/@fontsource/libre-caslon-text/files/libre-caslon-text-latin-400-italic.woff2') format('woff2'); }
+</style>
+  </head>
+  <body>
+    <div class="strip">
+      <div class="credit">Concept project by Jeton Xara<a href="../../index.html">Back to portfolio</a></div>
+    </div>
+    <div class="mast" id="top">
+      <header class="wrap">
+        <div class="logo">
+          <svg width="51" height="47" viewBox="0 0 58 54" aria-hidden="true">
+            <ellipse cx="34" cy="31" rx="18" ry="20" fill="none" stroke="currentColor" stroke-width="1.6" />
+            <path d="M1 3H21V5H15L29 39L42 5H35V3H51V5H45L28 49H26L7 5H1Z" fill="currentColor" /></svg
+          >Vale &amp; Orsett
+        </div>
+        <button id="menuToggle" aria-controls="primary" aria-expanded="false">Menu</button>
+        <nav id="primary">
+          <a href="#practice">Practice areas</a><a href="#team">Our lawyers</a><a href="#approach">Approach</a
+          ><a href="#contact">Contact ↗</a>
+        </nav>
+      </header>
+      <div class="hero wrap">
+        <div class="intro">
+          <p class="place">Lawyers in Tirana, Albania</p>
+          <h1>Plain advice,<br /><em>carefully argued.</em></h1>
+          <a class="btn" href="#contact">Book a consultation</a>
+        </div>
+        <div class="base">
+          <a href="#guide"><span aria-hidden="true">↓</span> Find your practice area</a>
+        </div>
+      </div>
+    </div>
+    <main>
+      <section class="wrap" id="guide">
+        <h2>What do you need help with?</h2>
+        <div class="grid">
+          <div class="choices"></div>
+          <div class="answer" aria-live="polite"></div>
+        </div>
+      </section>
+      <div class="white">
+        <section class="grid wrap" id="practice">
+          <h2>Practice areas</h2>
+          <div id="areas"></div>
+        </section>
+      </div>
+      <section class="wrap" id="team">
+        <h2>Our lawyers</h2>
+        <div class="team"></div>
+      </section>
+      <div class="white">
+        <section class="wrap" id="approach">
+          <h2>How we work</h2>
+          <div class="steps" id="process"></div>
+        </section>
+      </div>
+      <section class="wrap grid" id="contact">
+        <div>
+          <h2>Book a consultation</h2>
+          <p id="advisor" aria-live="polite"></p>
+          <p>
+            Choose a day that suits you. This is a demo, so please use sample details and leave out
+            confidential information.
+          </p>
+        </div>
+        <form novalidate>
+          <label>Name<input id="person" autocomplete="name" required /></label
+          ><label>Email<input type="email" id="email" autocomplete="email" required /></label>
+          <label
+            >Topic<select id="topic" required>
+              <option value="">Choose a topic</option>
+            </select></label
+          >
+          <label>Preferred date<input id="date" type="date" required /></label>
+          <label class="full">Message<textarea id="message" rows="4" required></textarea></label>
+          <button class="btn full">Request consultation</button>
+        </form>
+        <div hidden class="answer" id="result" tabindex="-1">
+          <h3>Demo request complete</h3>
+          <p>Nothing was sent and no consultation was booked.</p>
+          <button class="btn">Start again</button>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <div class="row">
+          <div class="logo">Vale <span>&amp;</span> Orsett</div>
+          <a href="#top">Back to top ↑</a>
+        </div>
+        <p><a href="#practice">Practice areas</a> &nbsp; · &nbsp; <a href="#approach">Approach</a></p>
+        <p>This is a concept website, not a real law firm, and nothing here is legal advice.</p>
+      </div>
+    </footer>
+    <script>
+      const $ = (selector) => document.querySelector(selector)
+      const all = (selector) => [...document.querySelectorAll(selector)]
+      // Keep validation feedback beside its field and focus the first mistake.
+      function validate(form, checks) {
+        let first
+        for (const [id, message] of Object.entries(checks)) {
+          const field = form.querySelector('#' + id)
+          let note = document.getElementById(id + 'Error')
+          if (!note) {
+            note = document.createElement('span')
+            note.id = id + 'Error'
+            note.className = 'error'
+            field.after(note)
+            field.setAttribute('aria-describedby', note.id)
+          }
+          note.textContent = message || ''
+          field.setAttribute('aria-invalid', String(Boolean(message)))
+          if (message && !first) first = field
+        }
+        first?.focus()
+        return !first
+      }
+      const badName = (value) =>
+        !/^[\p{L}][\p{L}\p{M} .’'-]*$/u.test(value.trim()) || (value.match(/\p{L}/gu) || []).length < 2
+      // Date inputs use the calendar day in Tirana, independent of browser time zone.
+      function localNow() {
+        const parts = new Intl.DateTimeFormat('sv-SE', {
+          timeZone: 'Europe/Tirane',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          hourCycle: 'h23',
+        }).formatToParts(new Date())
+        const { year, month, day, hour, minute } = Object.fromEntries(parts.map((p) => [p.type, p.value]))
+        return { date: [year, month, day].join('-'), time: hour + ':' + minute }
+      }
+      const toggle = $('#menuToggle')
+      function menu(open) {
+        $('#primary').classList.toggle('open', open)
+        toggle.setAttribute('aria-expanded', open)
+        toggle.textContent = open ? 'Close' : 'Menu'
+      }
+      toggle.onclick = () => menu(toggle.getAttribute('aria-expanded') !== 'true')
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && $('#primary').classList.contains('open')) {
+          menu(false)
+          toggle.focus()
+        }
+      })
+      document.addEventListener('click', (e) => {
+        if (!toggle.contains(e.target)) menu(false)
+      })
+      document.addEventListener('focusin', (e) => {
+        if (!e.target.closest('header')) menu(false)
+      })
+      // Each situation points to one lawyer by array index.
+      const team = [
+        ['Elira Dervani', 'Company & disputes', 'Albanian, English'],
+        ['Arben Liraj', 'Property', 'Albanian, Italian'],
+        ['Mira Velari', 'Employment', 'Albanian, English, Italian'],
+        ['Dren Kalemi', 'Family', 'Albanian, English'],
+      ]
+      const areas = [
+        [
+          'Starting a company',
+          'Company',
+          0,
+          'Your business outline and any draft agreement between founders.',
+          'We talk through ownership, roles and the decisions you need to make before registration.',
+          'We help founders set up a business and agree on how to share decisions and profits.',
+        ],
+        [
+          'Buying a home',
+          'Property',
+          1,
+          'The listing, draft sale agreement and any property records you have.',
+          'We review the paperwork and flag questions to put to the seller before you sign.',
+          'We review purchases, sales and leases, from the first offer to the final signatures.',
+        ],
+        [
+          'A problem at work',
+          'Employment',
+          2,
+          'Your employment contract and a timeline of what happened.',
+          'We go through the dates and discuss how you might raise the issue with your employer.',
+          'We help employees and employers with pay, working conditions and the end of a job.',
+        ],
+        [
+          'A family matter',
+          'Family',
+          3,
+          'A brief account of your situation and any existing arrangements.',
+          'We listen to your priorities and discuss options for a private agreement.',
+          'We help families work through separation, childcare arrangements and shared property.',
+        ],
+        [
+          'A contract dispute',
+          'Disputes',
+          0,
+          'The contract, relevant emails and unpaid invoices, if any.',
+          'We compare the agreement with what happened and consider whether negotiation could resolve it.',
+          'We deal with broken agreements and late payments, through negotiation or court proceedings.',
+        ],
+      ]
+      const phone = matchMedia('(max-width:740px)')
+      function placeAnswer() {
+        const card = $('#guide .answer')
+        const active = $('.choices [aria-pressed=true]')
+        if (phone.matches && active) active.after(card)
+        else $('#guide .grid').append(card)
+      }
+      phone.addEventListener('change', placeAnswer)
+      function choose(index) {
+        const [, area, lawyer, bring, next] = areas[index]
+        all('.choices button').forEach((button, i) => button.setAttribute('aria-pressed', i === index))
+        $('.answer').innerHTML =
+          `<h3>${area} · ${team[lawyer][0]}</h3><p><b>What to bring</b><br>${bring}</p><p><b>What happens next</b><br>${next}</p><a href="#contact">Book a consultation →</a>`
+        $('#guide .answer').hidden = false
+        placeAnswer()
+        $('#topic').value = area
+        $('#advisor').innerHTML =
+          `${area} consultation with<strong>${team[lawyer][0]}</strong><small>${team[lawyer][2]}</small>`
+        $('#topicError')?.remove()
+        $('#topic').removeAttribute('aria-invalid')
+        $('#result').hidden = true
+        $('form').hidden = false
+      }
+      areas.forEach(([label, area, , , , description], i) => {
+        const button = document.createElement('button')
+        button.textContent = label
+        button.onclick = () => {
+          if (
+            phone.matches &&
+            button.getAttribute('aria-pressed') === 'true' &&
+            !$('#guide .answer').hidden
+          ) {
+            $('#guide .answer').hidden = true
+            button.setAttribute('aria-pressed', 'false')
+            return
+          }
+          choose(i)
+          if (phone.matches) button.scrollIntoView({ block: 'start' })
+        }
+        $('.choices').append(button)
+        $('#areas').insertAdjacentHTML(
+          'beforeend',
+          `<details><summary>${area}</summary><p>${description}</p><a href="#contact" data-area="${i}">Discuss ${area.toLowerCase()} law ↗</a></details>`,
+        )
+        $('#topic').add(new Option(area, area))
+      })
+      choose(0)
+      $('#topic').onchange = (e) => {
+        if (e.target.selectedIndex) choose(e.target.selectedIndex - 1)
+        else $('#advisor').textContent = 'Choose a topic to find your lawyer.'
+      }
+      // Each lawyer has a two-letter seal with a different engraved border.
+      function seal(name, i) {
+        const initials = name
+          .split(' ')
+          .map((part) => part[0])
+          .join('')
+        const count = 20 + 4 * i
+        const border = Array.from(
+          { length: count },
+          (_, j) =>
+            `<ellipse cx="50" cy="18" rx="${5 + i}" ry="12" transform="rotate(${(360 * j) / count} 50 50)"/>`,
+        ).join('')
+        return `<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width=".85"><circle cx="50" cy="50" r="47"/><g>${border}</g><circle cx="50" cy="50" r="32" fill="var(--paper)"/><text x="50" y="61" text-anchor="middle" stroke="none" fill="var(--ink)" style="font:33px var(--display);letter-spacing:-2px">${initials}</text></svg>`
+      }
+      $('.team').innerHTML = team
+        .map(
+          ([name, area, languages], i) => `<article>${seal(name, i)}
+<h3>${name}</h3><p>${area}</p><p>${languages}</p><a href="#contact" data-area="${i}" aria-label="Book a consultation with ${name}">Consult ${name.split(' ')[0]} ↗</a></article>`,
+        )
+        .join('')
+      all('[data-area]').forEach(
+        (a) =>
+          (a.onclick = () => {
+            const choice = Number(a.dataset.area)
+            const alreadySelected = $('#topic').selectedIndex - 1
+            // Elira covers both company matters and disputes.
+            choose(a.closest('#team') && choice === 0 && alreadySelected === 4 ? 4 : choice)
+          }),
+      )
+      $('.steps').innerHTML = [
+        ['First meeting', 'Tell us what happened and what you want to change.'],
+        ['Written plan', 'We set out your options, the risks and the next steps in writing.'],
+        ['Agreed fee', 'We agree on the cost and what it covers before work begins.'],
+        ['Regular updates', 'You hear from your lawyer at agreed intervals and whenever something changes.'],
+      ]
+        .map(
+          ([title, copy], i) =>
+            `<article><span class="number">0${i + 1}</span><h3>${title}</h3><p>${copy}</p></article>`,
+        )
+        .join('')
+      // Only fine pointers change the light on the stone.
+      const mast = $('.mast')
+      mast.onpointermove = (e) => {
+        if (
+          matchMedia('(min-width:741px) and (pointer:fine) and (prefers-reduced-motion:no-preference)')
+            .matches
+        )
+          mast.style.setProperty('--exposure', 0.83 + (0.35 * e.clientX) / innerWidth)
+      }
+      mast.onpointerleave = () => mast.style.removeProperty('--exposure')
+      $('#date').min = localNow().date
+      $('form').onsubmit = (e) => {
+        e.preventDefault()
+        if (
+          !validate(e.target, {
+            person: badName($('#person').value) && 'Enter your name using letters.',
+            email:
+              !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('#email').value.trim()) && 'Enter a valid email address.',
+            topic: !$('#topic').value && 'Choose a topic.',
+            date: $('#date').value < localNow().date && 'Choose today or a future date.',
+            message: !$('#message').value.trim() && 'Tell us briefly what you need help with.',
+          })
+        )
+          return
+        e.target.hidden = true
+        e.target.reset()
+        $('#guide .answer').hidden = false
+        placeAnswer()
+        $('#topic').value =
+          areas[
+            Math.max(
+              0,
+              all('.choices button').findIndex((b) => b.getAttribute('aria-pressed') === 'true'),
+            )
+          ][1]
+        $('#result').hidden = false
+        $('#result').focus()
+      }
+      $('#result button').onclick = () => {
+        choose(0)
+        $('#person').focus()
+      }
+    </script>
+  </body>
+</html>
