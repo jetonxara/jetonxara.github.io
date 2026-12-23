@@ -1,0 +1,2054 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Kthesa | Cocktail bar · Tirana</title>
+    <link rel="icon" href="data:," />
+    <style>
+      @font-face {
+        font-family: 'Shrikhand';
+        font-weight: 400;
+        font-display: swap;
+        src: url('https://cdn.jsdelivr.net/npm/@fontsource/shrikhand/files/shrikhand-latin-400-normal.woff2')
+          format('woff2');
+      }
+      @font-face {
+        font-family: 'Karla';
+        font-weight: 400;
+        font-display: swap;
+        src: url('https://cdn.jsdelivr.net/npm/@fontsource/karla/files/karla-latin-400-normal.woff2')
+          format('woff2');
+      }
+      @font-face {
+        font-family: 'Karla';
+        font-weight: 700;
+        font-display: swap;
+        src: url('https://cdn.jsdelivr.net/npm/@fontsource/karla/files/karla-latin-700-normal.woff2')
+          format('woff2');
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body,
+      h1,
+      h2,
+      h3,
+      p,
+      figure {
+        margin: 0;
+      }
+      body {
+        line-height: 1.5;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 4px;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+        min-width: 0;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button {
+        background: none;
+        border: none;
+        padding: 0;
+      }
+      a,
+      button {
+        touch-action: manipulation;
+      }
+      button:disabled {
+        cursor: not-allowed;
+      }
+      :focus-visible {
+        outline: 3px solid currentColor;
+        outline-offset: 4px;
+      }
+      svg {
+        display: block;
+        max-width: 100%;
+      }
+      .wrap,
+      .credit {
+        width: min(88%, 1320px);
+        margin: auto;
+      }
+      .credit,
+      header,
+      nav,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+      .credit {
+        font:
+          13px/36px Arial,
+          sans-serif;
+        gap: 4px;
+      }
+      header {
+        min-height: 86px;
+      }
+      nav {
+        gap: clamp(18px, 3vw, 56px);
+      }
+      nav a {
+        text-decoration: none;
+      }
+      nav a:hover {
+        text-decoration: underline;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 22px;
+        padding: 14px 24px;
+        text-decoration: none;
+        min-height: 50px;
+      }
+      .btn:focus-visible {
+        outline: 3px double;
+        box-shadow: 0 0 0 7px var(--focus);
+      }
+      .grid,
+      form {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+      }
+      .full {
+        grid-column: 1/-1;
+      }
+      label {
+        display: block;
+      }
+      input,
+      select,
+      textarea {
+        display: block;
+        width: 100%;
+        background: white;
+        color: #151515;
+        border: 1px solid #777;
+        padding: 12px;
+        margin-top: 6px;
+        border-radius: 0;
+      }
+      textarea {
+        resize: vertical;
+      }
+      .error {
+        display: block;
+        font-size: 15px;
+        font-weight: bold;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 740px) {
+        .wrap,
+        .credit {
+          width: 90%;
+        }
+        .credit {
+          font-size: 12px;
+        }
+        header {
+          min-height: 70px;
+        }
+        .grid,
+        form {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *:before,
+        *:after {
+          animation: none !important;
+          transition: none !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      :root {
+        --wine: #4a0d1f;
+        --orange: #ff8a3d;
+        --pink: #ffd3d8;
+        --mint: #9fe3c4;
+        --focus: var(--mint);
+        --title: Shrikhand, Georgia, serif;
+      }
+      body {
+        background: var(--wine);
+        color: var(--pink);
+        font:
+          18px/1.45 Karla,
+          Arial,
+          sans-serif;
+      }
+      .strip,
+      .events {
+        background: var(--mint);
+        color: var(--wine);
+      }
+      header {
+        border-bottom: 1px solid #ffd3d84d;
+      }
+      .logo,
+      h1,
+      h2,
+      h3 {
+        font: 400 32px/1.12 var(--title);
+        letter-spacing: -0.035em;
+      }
+      .logo {
+        color: var(--orange);
+      }
+      nav {
+        font-weight: bold;
+      }
+      .btn,
+      .filters button {
+        border-radius: 60px;
+        background: var(--orange);
+        color: var(--wine);
+        font-weight: bold;
+        padding: 15px 32px;
+      }
+      .btn:hover,
+      .filters button:hover,
+      .filters button[aria-pressed='true'] {
+        background: var(--mint);
+        color: var(--wine);
+      }
+      section {
+        padding: 68px 0;
+      }
+      #drinks {
+        padding-top: 36px;
+        border-top: 1px solid #ffd3d84d;
+      }
+      h2 {
+        font-size: clamp(44px, 5vw, 82px);
+      }
+      .filters {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .filters button {
+        background: none;
+        border: 1px solid currentColor;
+        color: var(--pink);
+        padding: 9px 19px;
+      }
+      .menu,
+      .nights {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 28px;
+      }
+      .menu article {
+        border-bottom: 1px solid #ffd3d84d;
+        padding: 28px 0;
+      }
+      .menu svg {
+        height: 224px;
+        margin: auto;
+      }
+      .menu .row {
+        margin: 14px 0 8px;
+      }
+      .menu b {
+        white-space: nowrap;
+        color: var(--mint);
+      }
+      .menu p {
+        font-size: 17px;
+      }
+      .menu h3 {
+        font-size: clamp(24px, 2.15vw, 40px);
+      }
+      .nights {
+        margin: 32px 0;
+      }
+      .nights div {
+        border-block: 1px solid;
+        padding: 20px 0;
+      }
+      .nights h3 {
+        margin-top: 12px;
+      }
+      #book h2 {
+        margin-bottom: 28px;
+      }
+      form {
+        gap: 24px 52px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: 1.45fr 1fr 0.8fr;
+        gap: 10px;
+      }
+      input,
+      select {
+        border: none;
+        border-radius: 6px;
+        padding: 12px 8px;
+        font-size: 16px;
+      }
+      input:focus-visible,
+      select:focus-visible {
+        outline-color: var(--mint);
+      }
+      form svg {
+        width: 100%;
+        margin: 14px 0;
+      }
+      g[role='button'] {
+        cursor: pointer;
+        fill: var(--mint);
+      }
+      g[role='button'] text {
+        fill: var(--wine);
+        font-weight: bold;
+      }
+      g[aria-disabled='true'] {
+        fill: var(--pink);
+        cursor: not-allowed;
+      }
+      g[aria-pressed='true'] {
+        fill: var(--orange);
+      }
+      g[role='button']:focus {
+        outline: none;
+      }
+      g[role='button']:focus-visible rect,
+      g[aria-disabled='false']:hover rect {
+        stroke: white;
+        stroke-width: 4;
+      }
+      #status,
+      .error {
+        color: var(--mint);
+      }
+      #status {
+        margin-bottom: 20px;
+      }
+      form p,
+      form label,
+      form button,
+      #confirmed p {
+        margin: 16px 0;
+      }
+      footer {
+        border-top: 1px solid;
+        padding: 30px 0;
+      }
+      @media (max-width: 920px) {
+        .menu {
+          grid-template-columns: 1fr 1fr;
+        }
+        #drinks > .row {
+          align-items: start;
+          flex-direction: column;
+        }
+        form {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 740px) {
+        body {
+          font-size: 16px;
+        }
+        .logo {
+          font-size: 24px;
+        }
+        nav {
+          font-size: 15px;
+          gap: 14px;
+        }
+        .filters button {
+          font-size: 15px;
+          padding: 9px 12px;
+        }
+        section {
+          padding: 44px 0;
+        }
+        .nights {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+        .nights div {
+          border-bottom: none;
+        }
+        .menu {
+          gap: 16px;
+        }
+        .menu .row {
+          display: block;
+        }
+        .menu svg {
+          height: 162px;
+        }
+        .menu p {
+          font-size: 15px;
+        }
+        .menu article {
+          padding: 15px 0;
+        }
+        .menu b {
+          display: block;
+          margin-top: 6px;
+        }
+        .controls {
+          grid-template-columns: 1fr 1fr;
+        }
+        .controls label:first-child {
+          grid-column: 1/-1;
+        }
+        .controls label {
+          margin: 0;
+        }
+      }
+      @media (max-width: 370px) {
+        .filters {
+          gap: 4px;
+        }
+        .filters button {
+          padding: 8px;
+        }
+        .logo {
+          font-size: 21px;
+        }
+        nav {
+          gap: 10px;
+        }
+      }
+      :root {
+        --wine: #4a0d1f;
+        --cream: #ffecd1;
+        --shadow: #230508;
+      }
+      body {
+        background: var(--shadow);
+        color: var(--cream);
+      }
+      .strip {
+        background: #190406;
+        color: var(--cream);
+      }
+      .credit {
+        font-size: 12px;
+        line-height: 32px;
+      }
+      .cover {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        background: #270306;
+      }
+      .cover:before,
+      .cover:after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+      }
+      .cover:before {
+        background: url('images/bar-1.webp') no-repeat right center / auto 100%;
+      }
+      .cover:after {
+        background:
+          linear-gradient(90deg, #270306 0%, #270306 27%, #27030699 41%, transparent 64%),
+          linear-gradient(#10010294, transparent 28%, transparent 76%, #160205cb);
+      }
+      header {
+        height: 88px;
+        border-color: #ffecd149;
+      }
+      .symbol {
+        color: var(--orange);
+      }
+      nav {
+        font-size: 16px;
+        font-weight: 500;
+      }
+      nav a:last-child {
+        border: 1px solid #ffecd1aa;
+        padding: 10px 20px;
+        border-radius: 40px;
+      }
+      .hero {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: clamp(540px, 43vw, 800px);
+      }
+      .heroText {
+        padding: clamp(65px, 6vw, 145px) 0 40px;
+        width: fit-content;
+      }
+      .heroText p {
+        text-shadow: 0 1px 6px #230508;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .heroText i {
+        display: block;
+        background: var(--orange);
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        box-shadow: 0 0 14px #ff7121;
+      }
+      h1 {
+        font: italic 900 clamp(112px, 14vw, 250px)/1 var(--title);
+        letter-spacing: -0.075em;
+        margin: 18px 0 0 -0.05em;
+        color: var(--cream);
+      }
+      .font h1 {
+        font-style: normal;
+        font-weight: 400;
+        font-size: clamp(108px, 13vw, 230px);
+      }
+      .road {
+        width: 100%;
+        overflow: visible;
+        position: relative;
+        top: -0.12em;
+        margin: 0 0 25px;
+      }
+      .road path {
+        stroke-dasharray: 1;
+        animation: light 1.7s ease-out both;
+      }
+      .halo {
+        filter: blur(7px);
+      }
+      @keyframes light {
+        from {
+          stroke-dashoffset: 1;
+        }
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      .hours {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 16px;
+        padding-bottom: 30px;
+      }
+      .hours a {
+        text-underline-offset: 6px;
+      }
+      .btn {
+        color: #290005;
+        gap: 34px;
+        font-size: 18px;
+      }
+      .btn span {
+        font-size: 22px;
+      }
+      #drinks {
+        padding-top: 76px;
+        border: none;
+      }
+      #drinks h2,
+      .menu h3,
+      #book h2,
+      .nights h3,
+      .events h2 {
+        font-style: italic;
+        font-weight: bold;
+      }
+      .font :is(#drinks h2, .menu h3, #book h2, .nights h3, .events h2) {
+        font-style: normal;
+        font-weight: 400;
+      }
+      .filters button {
+        border: 0;
+        border-radius: 0;
+        border-bottom: 2px solid transparent;
+        padding: 10px 4px;
+        color: var(--cream);
+        font-size: 16px;
+      }
+      .filters {
+        gap: 26px;
+      }
+      .filters button:hover,
+      .filters button[aria-pressed='true'] {
+        color: var(--orange);
+        background: transparent;
+        border-bottom-color: currentColor;
+      }
+      .menu {
+        gap: 22px;
+      }
+      .menu article {
+        padding: 36px 0 24px;
+        border-color: #ffecd132;
+      }
+      .menu .row {
+        margin: 19px 0 6px;
+      }
+      .menu b {
+        font-weight: 400;
+        color: var(--orange);
+      }
+      .menu p {
+        color: #efc7b2;
+      }
+      .shot {
+        position: relative;
+        display: block;
+        width: 100%;
+        aspect-ratio: 1;
+        overflow: hidden;
+        background: #410c13;
+      }
+      .shot img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: cover;
+        transition: transform 0.45s ease;
+      }
+      .shot:hover img {
+        transform: scale(1.06);
+      }
+      .shot .switch {
+        position: absolute;
+        bottom: 14px;
+        right: 14px;
+        background: #230508df;
+        color: var(--cream);
+        font-size: 14px;
+        padding: 7px 14px;
+        border: 1px solid #fff6;
+        border-radius: 30px;
+      }
+      .shot[aria-expanded='true'] .switch {
+        color: var(--wine);
+        background: var(--cream);
+      }
+      .recipe {
+        display: none;
+        position: absolute;
+        inset: 0;
+        padding: 10px;
+        background: #410c13;
+        align-content: center;
+        padding-bottom: 48px;
+      }
+      .shot[aria-expanded='true'] .recipe {
+        display: grid;
+      }
+      .recipe svg {
+        height: auto;
+        width: 49%;
+        max-height: 205px;
+      }
+      .recipe small {
+        display: block;
+        font-size: 15px;
+      }
+      @media (min-width: 741px) and (max-width: 1250px) {
+        .recipe svg {
+          width: 41%;
+        }
+        .recipe small {
+          font-size: 13px;
+        }
+      }
+      .events {
+        color: var(--wine);
+        background: #f9cdbf;
+      }
+      .nights {
+        display: block;
+      }
+      .nights div {
+        display: grid;
+        align-items: center;
+        grid-template-columns: 1fr 2fr auto;
+        border-bottom: 0;
+        padding: 24px 0;
+      }
+      .nights div:last-child {
+        border-bottom: 1px solid;
+      }
+      .nights h3 {
+        margin: 0;
+        font-size: clamp(30px, 3.6vw, 64px);
+      }
+      #book {
+        padding-block: 90px;
+      }
+      #book form {
+        align-items: start;
+      }
+      #book form > div:first-child {
+        padding: 24px;
+        background: #390a11;
+      }
+      #book input,
+      #book select {
+        background: var(--cream);
+        color: #290005;
+        border-radius: 0;
+        min-height: 46px;
+      }
+      #book form > div + div {
+        padding-top: 30px;
+      }
+      #plan {
+        color: var(--cream);
+      }
+      @media (min-width: 1760px) {
+        .cover:before {
+          background-size: 80% auto;
+        }
+      }
+      @media (max-width: 1050px) {
+        .cover:before {
+          background-position: 33% center;
+        }
+        .hero {
+          min-height: 510px;
+        }
+      }
+      @media (max-width: 740px) {
+        header {
+          height: 70px;
+        }
+        .symbol svg {
+          width: 38px;
+        }
+        nav {
+          font-size: 14px;
+          gap: 16px;
+        }
+        nav a:last-child {
+          padding: 7px 10px;
+        }
+        .cover:before {
+          background-position: 75% 0;
+          background-size: auto 72%;
+        }
+        .cover:after {
+          background: linear-gradient(#1a0306ab, transparent 25%, #23050812 43%, #230508c4 56%, #230508 74%);
+        }
+        .hero {
+          min-height: 610px;
+          justify-content: end;
+        }
+        .heroText {
+          padding: 240px 0 36px;
+        }
+        h1,
+        .font h1 {
+          font-size: 24vw;
+          margin: 16px 0 0;
+        }
+        .road {
+          margin-bottom: 20px;
+        }
+        .hours {
+          font-size: 14px;
+          border-bottom: 1px solid #fff4;
+          padding-bottom: 22px;
+        }
+        .btn {
+          padding: 12px 22px;
+          font-size: 16px;
+        }
+        #drinks {
+          padding-top: 44px;
+        }
+        #drinks > .row {
+          gap: 12px;
+        }
+        .filters {
+          gap: 20px;
+        }
+        .menu {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+        .menu article {
+          padding: 26px 0 20px;
+        }
+        .menu .row {
+          display: flex;
+          margin-top: 16px;
+        }
+        .menu h3 {
+          font-size: 28px;
+        }
+        .menu p {
+          font-size: 16px;
+        }
+        .nights div {
+          grid-template-columns: 1fr auto;
+          gap: 10px;
+        }
+        .nights h3 {
+          grid-row: 2;
+          grid-column: 1/-1;
+        }
+        #book form > div:first-child {
+          padding: 12px;
+        }
+        #book {
+          padding-block: 50px;
+        }
+      }
+      @media (max-width: 360px) {
+        nav {
+          gap: 9px;
+          font-size: 13px;
+        }
+        .hours {
+          font-size: 12px;
+        }
+        .filters {
+          gap: 12px;
+        }
+      }
+
+      /* Reservation room */
+      #book {
+        --copper: #f1a264;
+        --line: #ffbc913f;
+        --surface: #361016;
+        color: var(--cream);
+        padding-block: 76px;
+      }
+      .reservationTitle,
+      .roomNav,
+      .turn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+      }
+      .reservationTitle {
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 32px;
+      }
+      .reservationTitle p {
+        font-size: 16px;
+        color: #f7ceb4;
+      }
+      #book h2 {
+        margin: 0;
+      }
+      #book form {
+        display: grid;
+        grid-template-columns: 1.8fr 1fr;
+        gap: 26px 3.4vw;
+      }
+      #book form > div:first-child {
+        background: none;
+        padding: 18px 0;
+        border-block: 1px solid var(--line);
+      }
+      .when {
+        display: grid;
+        grid-template-columns: 1.28fr 1fr 1fr;
+        gap: 28px;
+      }
+      #book label {
+        margin: 0;
+        font-size: 15px;
+        color: #efc3ac;
+      }
+      #book input,
+      #book select {
+        color-scheme: dark;
+        background: #27090e;
+        color: var(--cream);
+        border: 1px solid #e995664f;
+        padding: 11px 13px;
+        border-radius: 8px;
+        font-size: 17px;
+      }
+      #book select option {
+        color: #ffead7;
+        background: #311017;
+      }
+      #book form .room {
+        padding: 0;
+        min-width: 0;
+      }
+      .roomNav {
+        padding: 5px 0;
+      }
+      #book h3 {
+        font-size: clamp(26px, 2.5vw, 42px);
+      }
+      #view,
+      .turn button {
+        border: 1px solid #ffcb9a8a;
+        color: var(--cream);
+        padding: 9px 14px;
+        border-radius: 28px;
+        margin: 0;
+        font-size: 15px;
+      }
+      #view:hover,
+      .turn button:hover {
+        background: var(--cream);
+        color: var(--wine);
+      }
+      #book #plan {
+        width: 100%;
+        display: block;
+        touch-action: pan-y;
+        cursor: grab;
+        overflow: visible;
+        margin: 0;
+        user-select: none;
+      }
+      #plan:active {
+        cursor: grabbing;
+      }
+      #plan text {
+        font-family: Karla, Arial, sans-serif;
+        text-anchor: middle;
+        font-weight: bold;
+        pointer-events: none;
+      }
+      #plan .roomLabel {
+        font-size: 27px;
+        fill: #ffe6b2;
+        paint-order: stroke;
+        stroke: #401011;
+        stroke-width: 5px;
+      }
+      #plan .tn {
+        font-size: 29px;
+        fill: #fff8dc;
+        text-shadow: 0 1px 4px #230508;
+      }
+      #plan .plate {
+        fill: #ffebc8;
+        stroke: none;
+      }
+      #plan .availability {
+        font-size: 22px;
+        fill: #431218;
+      }
+      #plan .hit,
+      #plan .ring {
+        stroke: none;
+        fill: transparent;
+      }
+      #plan [aria-disabled='true'] .plate {
+        fill: #2e0e16;
+        stroke: #cb8665;
+        stroke-width: 2px;
+        stroke-dasharray: 7 4;
+      }
+      #plan [aria-disabled='true'] .availability {
+        fill: #ffc2ab;
+      }
+      #plan [aria-disabled='true'] .tn {
+        text-decoration: line-through;
+        fill: #e7baa7;
+      }
+      #plan [aria-disabled='false']:hover .plate,
+      #plan [aria-pressed='true'] .plate {
+        fill: var(--orange);
+      }
+      #plan [aria-pressed='true'] .ring,
+      #plan [aria-disabled='false']:hover .ring {
+        stroke: var(--orange);
+        stroke-width: 4;
+        filter: drop-shadow(0 0 7px #ff5a00);
+      }
+      #plan [role='button']:focus-visible .hit {
+        stroke: white;
+        stroke-width: 4px;
+      }
+      #book .turn {
+        max-width: 370px;
+        margin: 0 auto;
+        gap: 12px;
+      }
+      #book .turn button {
+        width: 44px;
+        height: 44px;
+        flex: none;
+        font-size: 22px;
+        line-height: 1;
+        padding: 0;
+      }
+      .turn label {
+        white-space: nowrap;
+      }
+      #book input[type='range'] {
+        accent-color: var(--orange);
+        margin: 0;
+        border: 0;
+        padding: 0;
+        height: 40px;
+      }
+      #book .guide,
+      #book .note {
+        font-size: 14px;
+        text-align: center;
+        margin: 14px 0 0;
+        color: #e2b39b;
+      }
+      #book .booking {
+        padding: 30px clamp(20px, 2.3vw, 42px);
+        background: linear-gradient(150deg, #48141b, var(--surface));
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        box-shadow: 0 20px 50px #13000360;
+      }
+      #book .booking label {
+        margin: 20px 0;
+      }
+      #book #status {
+        color: #ffb77d;
+        margin: 24px 0 7px;
+        font-weight: 700;
+        line-height: 1.32;
+      }
+      .recap {
+        padding-bottom: 18px;
+        border-bottom: 1px dashed #ffc39766;
+        font-size: 16px;
+      }
+      #book .booking .btn {
+        width: 100%;
+        margin: 8px 0 0;
+        padding-inline: 10px;
+        gap: 16px;
+      }
+      #book .error {
+        color: #ffb997;
+      }
+      #confirmed {
+        text-align: center;
+        background: var(--surface);
+        border-block: 1px solid var(--line);
+        padding: 52px 12px;
+      }
+      #confirmed p {
+        color: #ffb77d;
+        font-size: 22px;
+      }
+      @media (max-width: 980px) {
+        #book form {
+          grid-template-columns: 1fr;
+        }
+        #book .booking {
+          max-width: 650px;
+          width: 100%;
+          margin: auto;
+        }
+      }
+      @media (max-width: 650px) {
+        #book {
+          padding-block: 46px;
+        }
+        #book .when {
+          gap: 12px;
+          grid-template-columns: 1fr 1fr;
+        }
+        .when label:first-child {
+          grid-column: 1/-1;
+        }
+        #book .roomNav h3 {
+          font-size: 23px;
+        }
+        #book .roomNav {
+          gap: 4px;
+        }
+        #book #view {
+          font-size: 14px;
+          padding: 9px 12px;
+        }
+        #book #plan {
+          width: 108%;
+          max-width: none;
+          margin-left: -4%;
+        }
+        #plan .availability {
+          font-size: 26px;
+        }
+        #plan .tn {
+          font-size: 32px;
+        }
+        #plan .roomLabel {
+          font-size: 30px;
+        }
+        #book .guide {
+          font-size: 14px;
+        }
+      }
+      #book h3 {
+        font-weight: bold;
+        font-style: italic;
+      }
+      .font #book h3 {
+        font-weight: 400;
+        font-style: normal;
+      }
+      #book .btn:focus-visible {
+        outline-color: #fff;
+      }
+      #book .booking label:focus-within {
+        color: #fff;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+      @media (max-width: 800px) {
+        button,
+        a,
+        input,
+        select,
+        textarea {
+          touch-action: manipulation;
+        }
+        input,
+        textarea,
+        select {
+          font-size: 16px;
+        }
+        input,
+        textarea {
+          scroll-margin-block: 72px;
+        }
+        footer {
+          padding-bottom: calc(30px + env(safe-area-inset-bottom));
+        }
+        .credit {
+          font-size: clamp(10px, 3vw, 12px);
+        }
+      }
+
+      #mobileSeats,
+      .quickBook {
+        display: none;
+      }
+      @media (max-width: 740px) {
+        .quickBook {
+          position: fixed;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          bottom: calc(12px + env(safe-area-inset-bottom));
+          left: 5%;
+          right: 5%;
+          z-index: 5;
+          min-height: 49px;
+          background: var(--orange);
+          color: var(--shadow);
+          border-radius: 50px;
+          text-decoration: none;
+          box-shadow: 0 3px 22px #13030499;
+          font-weight: bold;
+        }
+        .hero {
+          min-height: clamp(510px, 72svh, 630px);
+        }
+        .heroText {
+          padding: clamp(200px, 30svh, 290px) 0 26px;
+        }
+        .heroText p {
+          font-size: 15px;
+        }
+        nav a {
+          min-height: 44px;
+          display: flex;
+          align-items: center;
+        }
+        .cover:after {
+          background: linear-gradient(#160202a3, transparent 25%, #23050833 39%, #230508c4 55%, #230508 76%);
+        }
+        #drinks {
+          padding: 32px 0 56px;
+        }
+        #drinks .filters {
+          display: flex;
+          width: 100%;
+          justify-content: space-between;
+          gap: 0;
+        }
+        .filters button {
+          min-height: 46px;
+          font-size: clamp(14px, 4vw, 17px);
+        }
+        .menu {
+          gap: 0;
+        }
+        .menu article {
+          display: grid;
+          grid-template-columns: 34% 1fr;
+          column-gap: 15px;
+          row-gap: 6px;
+          align-items: center;
+          padding: 16px 0;
+        }
+        .menu .row {
+          align-self: end;
+          gap: 6px;
+          margin: 0;
+          flex-wrap: wrap;
+        }
+        .menu h3 {
+          font-size: clamp(20px, 5.9vw, 30px);
+          line-height: 1.14;
+        }
+        .menu b {
+          font-size: 15px;
+          margin: 0;
+        }
+        .menu p {
+          align-self: start;
+          font-size: 15px;
+          line-height: 1.4;
+        }
+        .menu .shot {
+          grid-row: 1/3;
+          grid-column: 1;
+        }
+        .shot .switch {
+          bottom: 4px;
+          right: 4px;
+          font-size: 12px;
+          padding: 4px 8px;
+        }
+        .menu article:has(.shot[aria-expanded='true']) {
+          grid-template-columns: 1fr;
+        }
+        .menu .shot[aria-expanded='true'] {
+          aspect-ratio: auto;
+          height: 300px;
+        }
+        .shot[aria-expanded='true'] .recipe svg {
+          max-height: 178px;
+        }
+        .shot[aria-expanded='true'] .switch {
+          padding: 9px 14px;
+          bottom: 10px;
+          right: 10px;
+          font-size: 14px;
+        }
+        .events section {
+          padding: 40px 0 68px;
+        }
+        #book {
+          padding: 26px 0 40px;
+        }
+        #book .reservationTitle {
+          margin-bottom: 18px;
+        }
+        .reservationTitle p {
+          font-size: 15px;
+        }
+        #book form {
+          gap: 18px;
+        }
+        #book form > div:first-child {
+          padding: 14px 0;
+        }
+        #book input,
+        #book select {
+          min-width: 0;
+          max-width: 100%;
+          min-height: 46px;
+          font-size: 16px;
+        }
+        #date {
+          appearance: none;
+          text-align: left;
+        }
+        #book .when {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        }
+        #book label {
+          min-width: 0;
+        }
+        #book .roomNav {
+          padding: 0;
+        }
+        #book .roomNav button {
+          min-height: 44px;
+        }
+        #book .guide {
+          display: none;
+        }
+        #book #mobileSeats {
+          display: block;
+          margin-top: 10px;
+          color: var(--cream);
+        }
+        #mobileSeats select {
+          width: 100%;
+          font-weight: bold;
+          padding: 12px;
+        }
+        #book .booking {
+          padding: 22px 18px;
+        }
+        #book .booking label {
+          margin: 15px 0;
+        }
+        #book #status {
+          margin: 14px 0 6px;
+        }
+        #book .turn {
+          margin-top: -6px;
+        }
+        .turn #angle {
+          min-height: 40px;
+        }
+      }
+    
+      /* Phone and touch: bigger text and easier buttons */
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+      .credit { font-size: 13px; }
+      .credit a, footer a { display: inline-block; padding-block: 9px; }
+      @media (max-width: 800px) {
+        .credit { font-size: 14px; }
+        .credit a, footer a { padding-block: 11px; }
+        input, select, textarea { font-size: 16px !important; } /* stops iPhones from zooming in */
+      }
+      @media (max-width: 740px) {
+        .shot:not([aria-expanded='true']) .switch { font-size: 0; width: 30px; height: 30px; padding: 0; display: grid; place-items: center; }
+        .shot:not([aria-expanded='true']) .switch:after { content: '+'; font-size: 20px; line-height: 1; }
+        .hours a { padding-block: 11px; }
+        nav a { padding-block: 10px; }
+        label[for='angle'] { display: none; }
+        #book #plan { width: 100%; margin-left: 0; }
+      }
+</style>
+  </head>
+  <body>
+    <div class="strip">
+      <div class="credit">Concept project by Jeton Xara<a href="../../index.html">Back to portfolio</a></div>
+    </div>
+    <a class="quickBook" href="#book" hidden>Book a table ↗</a>
+    <div class="cover">
+      <header class="wrap" id="top">
+        <a class="symbol" href="#top" aria-label="Kthesa home"
+          ><svg
+            width="59"
+            height="50"
+            viewBox="0 0 65 52"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="5"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M4 45L19 7C24-4 39 2 34 14L24 38C20 49 34 54 40 43L59 5M8 16Q29 36 56 20" /></svg
+        ></a>
+        <nav>
+          <a href="#drinks">Drinks</a><a href="#events">What's on</a><a href="#book">Reservations ↗</a>
+        </nav>
+      </header>
+      <div class="hero wrap">
+        <div class="heroText">
+          <p><i></i> Cocktail bar &nbsp;·&nbsp; Tirana, Albania</p>
+          <h1>Kthesa</h1>
+          <svg class="road" aria-hidden="true" viewBox="0 0 580 67" fill="none" stroke-linecap="round">
+            <path
+              class="halo"
+              stroke="#ff3900"
+              stroke-width="13"
+              pathLength="1"
+              d="M-150 66C70 21 248 33 382 10C516-13 512 29 413 32C311 35 294 66 409 52Q502 41 576 26"
+            />
+            <path
+              stroke="#ff7426"
+              stroke-width="5"
+              pathLength="1"
+              d="M-150 66C70 21 248 33 382 10C516-13 512 29 413 32C311 35 294 66 409 52Q502 41 576 26"
+            />
+            <path
+              stroke="#ffedba"
+              stroke-width="1.8"
+              pathLength="1"
+              d="M-150 66C70 21 248 33 382 10C516-13 512 29 413 32C311 35 294 66 409 52Q502 41 576 26"
+            />
+          </svg>
+          <a class="btn" href="#book">Book a table <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="hours">
+          <span>Tue – Sun &nbsp; 18:00 – 01:00</span><a href="#drinks">Explore drinks ↓</a>
+        </div>
+      </div>
+    </div>
+    <main>
+      <section id="drinks" class="wrap">
+        <div class="row">
+          <h2>The drinks</h2>
+          <div class="filters"></div>
+        </div>
+        <div class="menu" aria-live="polite"></div>
+      </section>
+      <div class="events">
+        <section class="wrap" id="events">
+          <h2>On this week</h2>
+          <div class="nights">
+            <div>
+              <span>Tuesday</span>
+              <h3>Quiz night</h3>
+              <time>20:00</time>
+            </div>
+            <div>
+              <span>Thursday</span>
+              <h3>Vinyl night</h3>
+              <time>21:00</time>
+            </div>
+            <div>
+              <span>Saturday</span>
+              <h3>Live music</h3>
+              <time>21:00</time>
+            </div>
+          </div>
+          <p><b>Opening hours</b> &nbsp; Tuesday to Sunday, 18:00 to 01:00. Closed Monday.</p>
+        </section>
+      </div>
+      <section id="book" class="wrap">
+        <div class="reservationTitle">
+          <h2>Book a table</h2>
+          <p>Tuesday to Sunday &nbsp;·&nbsp; Last seating 23:30</p>
+        </div>
+        <form novalidate>
+          <div class="when full">
+            <label>Date<input type="date" id="date" required /></label
+            ><label>Arrival<select id="time"></select></label
+            ><label>Guests<select id="guests"></select></label>
+          </div>
+          <div class="room">
+            <div class="roomNav">
+              <h3>Choose your spot</h3>
+              <button type="button" id="view" aria-pressed="false">Top view</button>
+            </div>
+            <svg
+              id="plan"
+              viewBox="0 0 900 665"
+              role="group"
+              aria-label="Choose your table. Use Tab then Enter, or tap a table."
+            >
+              <defs>
+                <linearGradient id="boards" x2=".15" y2="1">
+                  <stop stop-color="#331018" />
+                  <stop offset=".55" stop-color="#743122" />
+                  <stop offset="1" stop-color="#341117" />
+                </linearGradient>
+                <linearGradient id="wood">
+                  <stop stop-color="#6b2815" />
+                  <stop offset=".48" stop-color="#b25c31" />
+                  <stop offset="1" stop-color="#71321b" />
+                </linearGradient>
+                <linearGradient id="velvet" x2="0" y2="1">
+                  <stop stop-color="#ed6d58" />
+                  <stop offset=".22" stop-color="#bb3437" />
+                  <stop offset="1" stop-color="#661123" />
+                </linearGradient>
+                <linearGradient id="brass">
+                  <stop stop-color="#814019" />
+                  <stop offset=".4" stop-color="#ffdf8b" />
+                  <stop offset=".7" stop-color="#d58331" />
+                  <stop offset="1" stop-color="#753116" />
+                </linearGradient>
+                <linearGradient id="sky" x2="0" y2="1">
+                  <stop stop-color="#10162f" />
+                  <stop offset="1" stop-color="#913143" />
+                </linearGradient>
+                <radialGradient id="warm">
+                  <stop stop-color="#ffcb73" stop-opacity=".85" />
+                  <stop offset=".38" stop-color="#ff782e" stop-opacity=".48" />
+                  <stop offset="1" stop-color="#fd581b" stop-opacity="0" />
+                </radialGradient>
+                <pattern id="floor" width="84" height="34" patternUnits="userSpaceOnUse">
+                  <path
+                    d="M0 0H84M0 17H84M12 0V17M54 17V34"
+                    fill="none"
+                    stroke="#260a09"
+                    opacity=".53"
+                    stroke-width="1.6"
+                  />
+                </pattern>
+                <pattern id="panel" width="11" height="11" patternUnits="userSpaceOnUse">
+                  <path d="M3 0V11" stroke="#431011" stroke-width="5" />
+                </pattern>
+                <g id="chair">
+                  <ellipse cy="9" rx="24" ry="19" fill="#17050799" />
+                  <rect x="-19" y="-18" width="38" height="33" rx="11" fill="#46101b" />
+                  <rect x="-19" y="-24" width="38" height="33" rx="11" fill="url(#velvet)" stroke="#fa9671" />
+                  <path
+                    d="M-20-7Q-24-34 0-34T20-7Q0-24-20-7"
+                    fill="url(#velvet)"
+                    stroke="#ff9870"
+                    stroke-width="2"
+                  />
+                </g>
+                <g id="window">
+                  <path
+                    d="M-39 0V-72A39 39 0 0 1 39-72V0Z"
+                    fill="url(#sky)"
+                    stroke="#ba7137"
+                    stroke-width="4"
+                  />
+                  <path d="M-36 0V-36H-19V-24H-7V-46H14V-32H22V-57H36V0" fill="#191326" />
+                  <path
+                    d="M-33-26H-28M8-38H12M-15-16H-10M26-42H31M27-24H31M5-15H10"
+                    stroke="#ffc770"
+                    stroke-width="4"
+                  />
+                  <path d="M0 0V-110M-38-69H38M-47 0H47" stroke="#421519" stroke-width="5" />
+                </g>
+                <g id="sconce">
+                  <circle r="62" fill="url(#warm)" />
+                  <rect x="-4" y="-18" width="8" height="36" rx="4" fill="#fff1a6" />
+                </g>
+              </defs>
+              <g id="scene" aria-hidden="true"></g>
+              <g id="seating"></g>
+            </svg>
+            <div class="turn">
+              <button type="button" id="left" aria-label="Turn room left">↶</button
+              ><label for="angle">Rotate room</label
+              ><input aria-label="Room angle" id="angle" type="range" min="-14" max="14" value="-8" /><button
+                type="button"
+                id="right"
+                aria-label="Turn room right"
+              >
+                ↷
+              </button>
+            </div>
+            <label id="mobileSeats">Or choose from the list<select id="seatChoice"></select></label>
+            <p class="guide">“Free · 4” means four seats. Drag the room to turn it, or use the arrows.</p>
+          </div>
+          <div class="booking">
+            <h3>Your reservation</h3>
+            <p id="status" role="status" aria-live="polite" tabindex="-1"></p>
+            <div class="recap"></div>
+            <label>Name<input id="person" autocomplete="name" required /></label>
+            <label>Phone number<input type="tel" id="phone" autocomplete="tel" required /></label>
+            <button class="btn">Confirm booking <span aria-hidden="true">↗</span></button>
+            <p class="note">Demo only. Use sample details. Nothing will be sent.</p>
+          </div>
+        </form>
+        <div hidden id="confirmed" tabindex="-1">
+          <h3>Demo booking complete</h3>
+          <p></p>
+          Nothing was sent and no table was reserved.<br /><button class="btn">Book another table</button>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap row"><span class="logo">Kthesa</span><a href="#top">Back to top ↑</a></footer>
+    <script>
+      const $ = (selector) => document.querySelector(selector)
+      const all = (selector) => [...document.querySelectorAll(selector)]
+      // Keep validation feedback beside its field and focus the first mistake.
+      function validate(form, checks) {
+        let first
+        for (const [id, message] of Object.entries(checks)) {
+          const field = form.querySelector('#' + id)
+          let note = document.getElementById(id + 'Error')
+          if (!note) {
+            note = document.createElement('span')
+            note.id = id + 'Error'
+            note.className = 'error'
+            field.after(note)
+            field.setAttribute('aria-describedby', note.id)
+          }
+          note.textContent = message || ''
+          field.setAttribute('aria-invalid', String(Boolean(message)))
+          if (message && !first) first = field
+        }
+        first?.focus()
+        return !first
+      }
+      const badName = (value) =>
+        !/^[\p{L}][\p{L}\p{M} .’'-]*$/u.test(value.trim()) || (value.match(/\p{L}/gu) || []).length < 2
+      // Date inputs use the calendar day in Tirana, independent of browser time zone.
+      function localNow() {
+        const parts = new Intl.DateTimeFormat('sv-SE', {
+          timeZone: 'Europe/Tirane',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          hourCycle: 'h23',
+        }).formatToParts(new Date())
+        const { year, month, day, hour, minute } = Object.fromEntries(parts.map((p) => [p.type, p.value]))
+        return { date: [year, month, day].join('-'), time: hour + ':' + minute }
+      }
+
+      document.fonts
+        .load('40px Shrikhand')
+        .then((f) => {
+          if (f.length) document.body.classList.add('font')
+        })
+        .catch(() => {})
+      // Ingredients run from the bottom up. Each number is a volume in ml.
+      const drinks = [
+        [
+          'Bend No. 1',
+          'Light',
+          700,
+          'tall',
+          [
+            ['Peach', 40, '#eb483e'],
+            ['White wine', 60, '#ff9f44'],
+            ['Soda', 80, '#ffebaf'],
+          ],
+        ],
+        [
+          'Pink Hour',
+          'Light',
+          750,
+          'coupe',
+          [
+            ['Grapefruit', 55, '#f96a74'],
+            ['Rose syrup', 15, '#ffbdb3'],
+            ['Sparkling wine', 50, '#ffdb86'],
+          ],
+        ],
+        [
+          'Orchard',
+          'Light',
+          650,
+          'short',
+          [
+            ['Apple', 65, '#e7db63'],
+            ['Lime', 15, '#a0d888'],
+            ['Dry cider', 60, '#9fe3c4'],
+          ],
+        ],
+        [
+          'Night Bus',
+          'Strong',
+          900,
+          'short',
+          [
+            ['Cold brew', 35, '#853234'],
+            ['Dark rum', 50, '#f07a33'],
+            ['Vanilla', 10, '#ffdeaa'],
+          ],
+        ],
+        [
+          'Last Turn',
+          'Strong',
+          950,
+          'coupe',
+          [
+            ['Cherry', 25, '#de2847'],
+            ['Rye whiskey', 55, '#ff884e'],
+            ['Sweet vermouth', 25, '#ffb197'],
+          ],
+        ],
+        [
+          'High Pass',
+          'Strong',
+          850,
+          'tall',
+          [
+            ['Gin', 60, '#61cead'],
+            ['Elderflower liqueur', 30, '#ebeeac'],
+            ['Tonic', 60, '#ffe1ad'],
+          ],
+        ],
+        [
+          'Soft Signal',
+          'No alcohol',
+          550,
+          'coupe',
+          [
+            ['Watermelon', 75, '#ff536d'],
+            ['Lemon', 20, '#ffe482'],
+            ['Mint tea', 35, '#92deb2'],
+          ],
+        ],
+        [
+          'Sundown',
+          'No alcohol',
+          500,
+          'tall',
+          [
+            ['Pomegranate', 50, '#e53851'],
+            ['Orange', 90, '#ff963e'],
+            ['Soda', 40, '#ffde9a'],
+          ],
+        ],
+        [
+          'Green Mile',
+          'No alcohol',
+          550,
+          'short',
+          [
+            ['Cucumber', 70, '#69c499'],
+            ['Pear', 50, '#c6e488'],
+            ['Ginger ale', 35, '#ffe79f'],
+          ],
+        ],
+      ]
+      // Rectangular glasses fill linearly. In a triangular coupe, filled area grows with height squared.
+      function glass(type, recipe, i) {
+        const coupe = type === 'coupe',
+          tall = type === 'tall'
+        const bottom = coupe ? 122 : 183,
+          height = coupe ? 68 : tall ? 131 : 86,
+          half = coupe ? 73 : tall ? 39 : 60
+        const rim = bottom - height - 11
+        const outline = coupe ? 'M15 43L100 122L185 43Z' : `M${96 - half} ${rim}V190H${104 + half}V${rim}Z`
+        const sum = recipe.reduce((s, r) => s + r[1], 0)
+        let volume = 0,
+          edge = bottom
+        const layers = recipe
+          .map(([name, amount, color]) => {
+            volume += amount
+            const y = bottom - height * (coupe ? Math.sqrt(volume / sum) : volume / sum)
+            const layer = `<rect x="${100 - half}" y="${y}" width="${half * 2}" height="${edge - y + 0.2}" fill="${color}"/>`
+            edge = y
+            return layer
+          })
+          .join('')
+        return `<svg viewBox="0 0 200 210" role="img" aria-label="${type} glass, bottom to top, ${recipe.map((r) => r[0] + ' ' + r[1] + ' ml').join(', ')}">
+ <clipPath id="cup${i}"><path d="${outline}"/></clipPath>
+ <g clip-path="url(#cup${i})">${layers}<path d="${coupe ? 'M39 55L92 105' : 'M' + (109 - half) + ' ' + (rim + 9) + 'v79'}" stroke="white" stroke-width="5" opacity=".55" stroke-linecap="round"/></g>
+ <g stroke="var(--pink)" fill="none" stroke-width="3" stroke-linejoin="round"><path d="${outline}"/>${coupe ? '<path d="M100 122V189M65 190Q100 184 135 190Z"/>' : ''}</g>
+ <g transform="translate(${100 + half - 6} ${rim}) rotate(24)">${
+   i % 2
+     ? '<path d="M0 0Q-9-20 13-34" stroke="#9fe3c4" stroke-width="3" fill="none"/><circle r="12" fill="#dc3445"/><circle cx="-4" cy="-4" r="3" fill="pink"/>'
+     : '<circle r="22" stroke="#fff0b9" stroke-width="3" fill="var(--orange)"/><path d="M0-21V21M-21 0H21M-15-15L15 15M15-15L-15 15" stroke="#ffe5b1" stroke-width="2"/>'
+ }</g></svg>`
+      }
+      const photos = [
+        'images/bar-2.webp',
+        'images/bar-3.webp',
+        'images/bar-4.webp',
+        'images/bar-5.webp',
+        'images/bar-6.webp',
+        'images/bar-7.webp',
+        'images/bar-8.webp',
+        'images/bar-9.webp',
+        'images/bar-10.webp',
+      ]
+      function filterDrinks(type) {
+        all('.filters button').forEach((b) => b.setAttribute('aria-pressed', b.textContent === type))
+        $('.menu').innerHTML = drinks
+          .map(([name, strength, price, shape, recipe], i) => {
+            if (type !== 'All' && type !== strength) return ''
+            return `<article><button class="shot" aria-expanded="false" aria-label="${name} recipe"><img loading="lazy" alt="${name} in a ${shape} glass" src="${photos[i]}"><span class="recipe">${glass(shape, recipe, i)}${recipe.map(([ingredient, ml]) => `<small>${ingredient} · ${ml} ml</small>`).join('')}</span><span class="switch">Recipe +</span></button>
+ <div class="row"><h3>${name}</h3><b>${price} L</b></div><p>${recipe.map((r) => r[0]).join(' · ')}</p></article>`
+          })
+          .join('')
+        all('.shot').forEach(
+          (btn) =>
+            (btn.onclick = () => {
+              const show = btn.getAttribute('aria-expanded') === 'false'
+              btn.setAttribute('aria-expanded', show)
+              btn.querySelector('.switch').textContent = show ? 'Photo −' : 'Recipe +'
+            }),
+        )
+      }
+      for (const type of ['All', 'Light', 'Strong', 'No alcohol']) {
+        const button = document.createElement('button')
+        button.textContent = type
+        button.onclick = () => filterDrinks(type)
+        $('.filters').append(button)
+      }
+      filterDrinks('All')
+
+      // The last two tables are booths. A rotating pair of reservations simulates occupancy.
+      // Coordinates are room units. X runs along the bar, Y towards the door, Z up.
+      const tables = [2, 4, 4, 2, 4, 6, 8, 8].map((seats, i) => ({
+        id: i + 1,
+        seats,
+        x: -291 + (i % 4) * 194,
+        y: i < 4 ? -35 : 163,
+        zone: [
+          'Window',
+          'Window',
+          'Near the bar',
+          'Near the bar',
+          'Lounge',
+          'Lounge',
+          'Velvet booth',
+          'Velvet booth',
+        ][i],
+      }))
+      const plan = $('#plan')
+      const angle = $('#angle')
+      let overhead = false
+      const repeat = (count, draw) => Array.from({ length: count }, (_, i) => draw(i)).join('')
+      // Paint the room back to front with projected horizontal and vertical planes.
+      function paintRoom() {
+        const yaw = (Number(angle.value) * Math.PI) / 180
+        const c = Math.cos(yaw),
+          s = Math.sin(yaw)
+        const depth = overhead ? 0.9 : 0.68,
+          rise = overhead ? 0.16 : 0.8
+        const project = (x, y, z) => [450 + c * x - s * y, 365 + depth * (s * x + c * y) - rise * z]
+        const floorAt = (x, y, z) =>
+          `matrix(${c} ${depth * s} ${-s} ${depth * c} ${project(x, y, z).join(' ')})`
+        const wallAt = (x, y, z) => `matrix(${c} ${depth * s} 0 ${rise} ${project(x, y, z).join(' ')})`
+        const bottles = repeat(
+          22,
+          (i) =>
+            `<g transform="translate(${(i % 11) * 28 + 34} ${i < 11 ? -93 : -46})"><path d="M-6 0V-18L-3-23V-30H3V-23L6-18V0Z" fill="${['#ef9a38', '#6ca882', '#ba5140', '#eca568'][i % 4]}"/><rect x="-5" y="-14" width="10" height="8" fill="#ffe0aa"/></g>`,
+        )
+        let scene = `<g transform="${floorAt(0, 0, 0)}"><rect x="-393" y="-244" width="786" height="522" rx="10" fill="url(#boards)" stroke="#ab5931" stroke-width="4"/>
+ <rect x="-392" y="-244" width="784" height="520" fill="url(#floor)"/>
+ <path d="M-380 266H380M-380 258H380" stroke="#edaa5e" stroke-width="2"/>
+ <rect x="-383" y="-124" width="766" height="365" rx="20" fill="#430f1b" stroke="#b36136" stroke-width="2"/>
+ <rect x="-377" y="-118" width="754" height="353" rx="16" fill="none" stroke="#8f462c" stroke-width="2"/></g>`
+        if (!overhead) {
+          scene += `<g transform="${wallAt(0, -242, 0)}">
+ <rect x="-393" y="-170" width="786" height="170" fill="#3e0c18" stroke="#d78543" stroke-width="3"/>
+ <rect x="-390" y="-43" width="780" height="42" fill="url(#panel)"/>
+ ${repeat(3, (i) => `<use href="#window" x="${-315 + i * 115}" y="-28"/>`)}
+ <use href="#sconce" x="-257" y="-79"/><use href="#sconce" x="-142" y="-79"/>
+ <rect x="7" y="-152" width="337" height="116" fill="#20090a" stroke="#9e4f24" stroke-width="6"/>
+ ${bottles}<path d="M7-92H344M7-45H344" stroke="#ffb754" stroke-width="5"/>
+ <use href="#sconce" x="366" y="-92"/><use href="#sconce" x="-27" y="-92"/>
+ </g>
+ <g transform="${wallAt(15, -145, 0)}"><rect y="-80" width="340" height="80" fill="#933725"/><rect y="-80" width="340" height="80" fill="url(#panel)"/><path d="M0-77H340M0-10H340" stroke="#ffad53" stroke-width="5"/></g>`
+        }
+        scene += `<g transform="${floorAt(185, -168, 80)}"><rect x="-178" y="-26" width="356" height="52" rx="8" fill="url(#wood)" stroke="#ffb561" stroke-width="3"/></g>
+ <g transform="translate(${project(185, -168, 78)})"><text class="roomLabel">Bar</text></g>
+ <g transform="translate(${project(-205, -174, 8)})"><text class="roomLabel">Windows</text></g>`
+        for (const t of tables) {
+          const { x, y, seats, id } = t
+          const radius = seats === 2 ? 39 : seats === 4 ? 46 : 54
+          scene += `<g transform="${floorAt(x, y, 0)}"><ellipse rx="87" ry="82" fill="#1b0509" opacity=".52"/><ellipse rx="105" ry="97" fill="url(#warm)" opacity=".67"/>`
+          if (id >= 7) {
+            scene += `<path d="M-77 37V-38Q-77-72-38-72H38Q77-72 77-38V37" stroke="#401016" stroke-width="34" fill="none"/>
+ <path d="M-77 26V-48Q-77-82-38-82H38Q77-82 77-48V26" stroke="url(#velvet)" stroke-width="32" fill="none"/>
+ <path d="M-77 26V-48Q-77-82-38-82H38Q77-82 77-48V26" stroke="#ffb180" opacity=".6" stroke-width="30" stroke-dasharray="2 17" fill="none"/>`
+          } else {
+            scene += repeat(
+              seats,
+              (i) =>
+                `<use href="#chair" transform="rotate(${(i * 360) / seats + 90}) translate(0 -${radius + 11}) scale(.83)"/>`,
+            )
+          }
+          scene += `<circle r="28" fill="url(#brass)"/><circle r="21" fill="#3e1515"/></g>
+ <g transform="translate(${project(x, y, 0)})"><rect x="-7" y="${-rise * 39}" width="14" height="${rise * 39}" fill="url(#brass)"/></g>
+ <g transform="${floorAt(x, y, 35)}"><circle r="${radius}" fill="#411408" stroke="#b07138" stroke-width="3"/></g>
+ <g transform="${floorAt(x, y, 43)}"><circle r="${radius}" fill="url(#wood)" stroke="#f8b765" stroke-width="3"/><circle r="${radius - 6}" fill="none" stroke="#5a2613"/></g>`
+          const button = $('#table' + id)
+          button.setAttribute('transform', `translate(${project(x, y, 40)})`)
+        }
+        $('#scene').innerHTML = scene
+      }
+      angle.oninput = paintRoom
+      function turn(delta) {
+        angle.value = Number(angle.value) + delta
+        paintRoom()
+      }
+      $('#left').onclick = () => turn(-5)
+      $('#right').onclick = () => turn(5)
+      $('#view').onclick = () => {
+        overhead = !overhead
+        $('#view').textContent = overhead ? '3D view' : 'Top view'
+        $('#view').setAttribute('aria-pressed', overhead)
+        paintRoom()
+      }
+      // A horizontal swipe turns the room. Vertical scrolling stays native.
+      let dragStart
+      plan.onpointerdown = (e) => {
+        dragStart = { x: e.clientX, y: e.clientY, angle: Number(angle.value), moved: false }
+      }
+      plan.onpointermove = (e) => {
+        if (!dragStart || !e.buttons) return
+        const dx = e.clientX - dragStart.x
+        if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(e.clientY - dragStart.y)) {
+          dragStart.moved = true
+          plan.setPointerCapture(e.pointerId)
+          angle.value = dragStart.angle + (dx * 50) / plan.clientWidth
+          paintRoom()
+        }
+      }
+      const dateField = $('#date'),
+        timeField = $('#time'),
+        party = $('#guests')
+      let selected = null
+      for (let i = 1; i <= 8; i++) party.add(new Option(i, i))
+      party.value = '2'
+      function dateError() {
+        if (!dateField.value || dateField.value < localNow().date) return 'Choose today or a future date.'
+        if (new Date(dateField.value + 'T12:00Z').getUTCDay() === 1) return 'Closed Monday. Pick another day.'
+        return ''
+      }
+      function updateTimes() {
+        const previous = timeField.value,
+          now = localNow()
+        timeField.replaceChildren()
+        if (!dateError())
+          for (let i = 36; i <= 47; i++) {
+            const time = Math.floor(i / 2) + (i % 2 ? ':30' : ':00')
+            if (dateField.value !== now.date || time > now.time) timeField.add(new Option(time, time))
+          }
+        if ([...timeField.options].some((o) => o.value === previous)) timeField.value = previous
+        timeField.disabled = !timeField.length
+        renderPlan()
+      }
+      function renderPlan() {
+        selected = null
+        const error =
+          dateError() || (!timeField.value ? 'No more bookings tonight. Choose a later date.' : '')
+        const seed =
+          Math.floor(dateField.valueAsNumber / 86400000) +
+          Number(timeField.value.slice(0, 2)) * 2 +
+          (timeField.value.endsWith('30') ? 1 : 0)
+        const formatDate = new Intl.DateTimeFormat('en-GB', {
+          weekday: 'short',
+          day: 'numeric',
+          month: 'short',
+          timeZone: 'UTC',
+        })
+        $('.recap').textContent = error
+          ? ''
+          : `${formatDate.format(dateField.valueAsNumber)} · ${timeField.value} · ${party.value} guest${party.value === '1' ? '' : 's'}`
+        $('#status').textContent = error || 'Select a free table in the room.'
+        $('#seating').innerHTML = tables
+          .map((t, i) => {
+            const state = error
+              ? 'Closed'
+              : i === seed % 8 || i === (seed + 4) % 8
+                ? 'Taken'
+                : t.seats < party.value
+                  ? 'Too small'
+                  : 'Free'
+            const blocked = state !== 'Free'
+            return `<g id="table${t.id}" role="button" tabindex="${blocked ? -1 : 0}" aria-label="Table ${t.id}, ${t.zone}, ${t.seats} seats, ${state}" aria-disabled="${blocked}" aria-pressed="false">
+ <rect class="hit" x="-78" y="-47" width="156" height="122"/>
+ <ellipse class="ring" rx="57" ry="39"/>
+ <text class="tn" y="7">T${t.id}</text>
+ <rect class="plate" x="-70" y="35" width="140" height="38" rx="17"/>
+ <text class="availability" y="62">${blocked ? state : 'Free · ' + t.seats}</text></g>`
+          })
+          .join('')
+        // Both table controls use the same availability and selection handler.
+        const chooser = $('#seatChoice')
+        chooser.replaceChildren(new Option(error || 'Choose a table', ''))
+        chooser.disabled = Boolean(error)
+        for (const t of tables) {
+          const node = $('#table' + t.id)
+          const busy = node.getAttribute('aria-disabled') === 'true'
+          const state = busy ? ' · ' + node.querySelector('.availability').textContent : ''
+          const option = new Option('T' + t.id + ' · ' + t.zone + ' · ' + t.seats + ' seats' + state, t.id)
+          option.disabled = busy
+          chooser.add(option)
+        }
+        chooser.options[0].disabled = true
+        chooser.onchange = () => $('#table' + chooser.value).dispatchEvent(new MouseEvent('click'))
+        paintRoom()
+        all('#plan g[aria-disabled=false]').forEach((group) => {
+          function chooseTable() {
+            all('#plan g[role=button]').forEach((g) => {
+              g.setAttribute('aria-pressed', g === group)
+              if (g.getAttribute('aria-disabled') === 'false') {
+                const t = tables[Number(g.id.slice(5)) - 1]
+                g.querySelector('.availability').textContent =
+                  g === group ? '✓ T' + t.id : 'Free · ' + t.seats
+              }
+            })
+            selected = tables[Number(group.id.slice(5)) - 1]
+            chooser.value = selected.id
+            $('#status').textContent = `Table ${selected.id} · ${selected.zone} · ${selected.seats} seats`
+          }
+          group.onclick = (e) => {
+            if (!e.detail || !dragStart?.moved) chooseTable()
+          }
+          group.onkeydown = (e) => {
+            if (['Enter', ' '].includes(e.key)) {
+              e.preventDefault()
+              chooseTable()
+            }
+          }
+        })
+      }
+      dateField.min = localNow().date
+      dateField.value = dateField.min
+      if (localNow().time >= '23:30') dateField.stepUp()
+      if (dateError()) dateField.stepUp()
+      dateField.onchange = updateTimes
+      timeField.onchange = party.onchange = renderPlan
+      updateTimes()
+      $('form').onsubmit = (e) => {
+        e.preventDefault()
+        if (
+          dateError() ||
+          !timeField.value ||
+          (dateField.value === localNow().date && timeField.value <= localNow().time)
+        ) {
+          updateTimes()
+          dateField.focus()
+          return
+        }
+        if (!selected) {
+          $('#status').textContent = 'Select a free table first.'
+          $('#plan g[aria-disabled=false]')?.focus()
+          return
+        }
+        const phone = $('#phone').value.trim()
+        if (
+          !validate(e.target, {
+            person: badName($('#person').value) && 'Enter your name using letters.',
+            phone:
+              (!/^\+?[\d ()-]+$/.test(phone) || !/^\d{7,15}$/.test(phone.replace(/\D/g, ''))) &&
+              'Enter a phone number with 7 to 15 digits.',
+          })
+        )
+          return
+        $('#confirmed p').textContent =
+          `Table ${selected.id} · ${party.value} guest${party.value === '1' ? '' : 's'} · ${dateField.value} at ${timeField.value}`
+        e.target.hidden = true
+        $('#confirmed').hidden = false
+        $('#confirmed').focus()
+      }
+      $('#confirmed button').onclick = () => {
+        $('#confirmed').hidden = true
+        $('form').hidden = false
+        $('#person').value = $('#phone').value = ''
+        updateTimes()
+        dateField.focus()
+      }
+      // Keep the booking shortcut out of the way of the hero and booking form.
+      function quickLink() {
+        const start = $('#drinks').getBoundingClientRect().top
+        const end = $('#book').getBoundingClientRect().top
+        $('.quickBook').hidden = start > 60 || end < innerHeight
+      }
+      window.addEventListener('scroll', quickLink, { passive: true })
+      window.addEventListener('resize', quickLink)
+      quickLink()
+    </script>
+  </body>
+</html>
