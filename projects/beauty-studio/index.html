@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sedef: nails, lashes and hair in Tirana</title>
+<meta name="description" content="Concept website for an invented beauty studio, with prices and appointment booking.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/tenor-sans/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/figtree/index.css">
+<style>
+:root {
+  --ink: #2A1C19;
+  --stone: #D6D5CF;       /* taken from the hero photo, so text and picture share one surface */
+  --linen: #EFEDE8;
+  --line: #C9C4BC;
+  --head: "Tenor Sans", Optima, sans-serif;
+  --edge: clamp(1.25rem, 5vw, 5rem);
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+body { font: 350 1.0625rem/1.65 "Figtree Variable", Verdana, sans-serif; color: var(--ink); background: #fff; }
+img { display: block; width: 100%; height: 100%; object-fit: cover; }
+a { color: inherit; text-underline-offset: .3em; text-decoration-thickness: 1px; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+h1, h2, h3 { font-family: var(--head); font-weight: 400; line-height: 1.08; text-wrap: balance; }
+h2 { font-size: clamp(2.1rem, 4vw, 3.6rem); }
+.concept { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding: .45rem var(--edge); font-size: .85rem; background: var(--ink); color: #fff; }
+.btn { display: inline-block; background: var(--ink); color: #fff; border: 1px solid var(--ink); padding: 1rem 2.2rem; text-decoration: none; cursor: pointer; transition: background .25s, color .25s; }
+.btn:hover { background: transparent; color: var(--ink); }
+
+/* Opening */
+.hero { display: grid; grid-template-columns: 5fr 6fr; min-height: min(52rem, calc(100vh - 2.2rem)); background: var(--stone); }
+.hero > div { padding: 1.8rem var(--edge) clamp(2.5rem, 6vw, 5rem); display: flex; flex-direction: column; justify-content: space-between; gap: 3rem; }
+.logo { font: 400 1.9rem var(--head); }
+.hero h1 { font-size: clamp(2.9rem, 5.6vw, 5.6rem); line-height: 1.02; letter-spacing: -.015em; }
+.hero p { max-width: 24em; margin: 1.6rem 0 2.2rem; font-size: 1.15rem; }
+.hero figure { position: relative; min-height: 0; }
+.hero figure img { position: absolute; inset: 0; }
+.menu { position: absolute; z-index: 1; top: 2.1rem; right: var(--edge); display: flex; gap: 2rem; }
+.menu a { text-decoration: none; }
+.menu a:hover { text-decoration: underline; }
+
+/* Treatments: three photos on one baseline, each a different height */
+.care { padding: clamp(5rem, 11vw, 10rem) var(--edge); display: grid; grid-template-columns: 5fr 4fr 4fr; gap: clamp(1.25rem, 3.5vw, 3.5rem); align-items: end; }
+.care h2 { grid-column: 1 / -1; max-width: 15em; margin-bottom: clamp(1.5rem, 4vw, 4rem); }
+.care article:nth-of-type(1) figure { aspect-ratio: 4 / 5; }
+.care article:nth-of-type(2) figure { aspect-ratio: 1; }
+.care article:nth-of-type(3) figure { aspect-ratio: 4 / 4.6; }
+.care h3 { font-size: 1.75rem; margin: 1.3rem 0 .4rem; }
+.care p { min-height: 5em; max-width: 24em; }
+
+/* The studio */
+.room { position: relative; }
+.room figure { height: clamp(22rem, 62vw, 46rem); }
+.room div { background: #fff; padding: clamp(1.75rem, 4vw, 3.5rem); width: min(33rem, 100% - 2 * var(--edge)); position: absolute; right: var(--edge); bottom: -5rem; }
+.room h2 { font-size: clamp(1.8rem, 2.8vw, 2.5rem); margin-bottom: 1rem; }
+
+/* Prices */
+.prices { padding: clamp(10rem, 17vw, 15rem) var(--edge) clamp(4rem, 9vw, 8rem); }
+.lists { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3rem clamp(2rem, 5vw, 5rem); margin-top: 3rem; }
+.lists h3 { font-size: 1.5rem; padding-bottom: .9rem; border-bottom: 1px solid var(--ink); }
+.lists li { display: flex; justify-content: space-between; gap: 1rem; padding: .85rem 0; border-bottom: 1px solid var(--line); }
+.lists ul { list-style: none; padding: 0; }
+.lists span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Booking */
+.book { background: var(--linen); display: grid; grid-template-columns: 5fr 6fr; }
+.book figure { min-height: 40rem; position: relative; }
+.book figure img { position: absolute; inset: 0; object-position: 45% 50%; }
+.book form { padding: clamp(3rem, 7vw, 6.5rem) var(--edge); }
+.book .intro { margin: 1rem 0 2rem; max-width: 30em; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; }
+label, legend { display: block; margin-top: 1.5rem; font-weight: 550; }
+select, input:not([type=radio]) { width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; padding: .65rem 0; }
+fieldset { border: 0; padding: 0; min-width: 0; }
+.times { display: flex; flex-wrap: wrap; gap: .3rem 1.6rem; margin-top: .6rem; }
+.times label { margin: 0; font-weight: 350; position: relative; padding: .3rem 0; cursor: pointer; font-variant-numeric: tabular-nums; }
+.times input { position: absolute; opacity: 0; }
+.times input:checked + span { border-bottom: 2px solid var(--ink); font-weight: 700; }
+.times input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 4px; }
+.times span:hover { border-bottom: 2px solid var(--line); }
+.error { min-height: 1.65em; margin: 1.2rem 0 .8rem; color: #8E1B12; font-weight: 550; }
+footer { padding: clamp(3rem, 6vw, 5rem) var(--edge); display: grid; grid-template-columns: 5fr 3fr 3fr; gap: 2rem; }
+footer small { font-size: .9rem; }
+
+@media (max-width: 820px) {
+  .hero { grid-template-columns: 1fr; min-height: 0; }
+  .hero figure { order: -1; height: 118vw; max-height: 34rem; }
+  .hero > div { gap: 1.4rem; padding-top: 1.5rem; }
+  .hero .logo { position: absolute; top: 3.2rem; right: var(--edge); }
+  .menu { display: none; }
+  .care { grid-template-columns: 1fr 1fr; }
+  .care article:nth-of-type(1) { grid-column: 1 / -1; }
+  .care article:nth-of-type(n) figure { aspect-ratio: 4 / 5; }
+  .care p { min-height: 0; } .care article { align-self: start; }
+  .room div { position: static; width: auto; padding: 2.5rem var(--edge) 0; }
+  .prices { padding-top: 5rem; }
+  .lists, .book, footer { grid-template-columns: 1fr; }
+  .book figure { min-height: 0; height: 62vw; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="concept"><span>Concept project by Jeton Xara</span><a href="../../index.html">Back to portfolio</a></div>
+<header class="hero" style="position:relative">
+  <nav class="menu" aria-label="Main"><a href="#care">Treatments</a><a href="#prices">Prices</a><a href="#book">Book</a></nav>
+  <div>
+    <span class="logo">Sedef</span>
+    <section>
+      <h1>Beauty that takes its time</h1>
+      <p>Nails, lashes and hair in the centre of Tirana. One client at a time, from the first look to the last detail.</p>
+      <a class="btn" href="#book">Book an appointment</a>
+    </section>
+  </div>
+  <figure><img src="images/hero.jpg" alt="Hands with soft pink almond nails resting on a white table beside white flowers"></figure>
+</header>
+
+<main>
+  <section class="care" id="care">
+    <h2>Three things, done properly</h2>
+    <article><figure><img src="images/nails.jpg" loading="lazy" alt="Hand with natural pink nails holding a stem of white flowers"></figure>
+      <h3>Nails</h3><p>Natural shapes, clean cuticles and colour that lasts for weeks. Gel, extensions or a simple manicure.</p></article>
+    <article><figure><img src="images/lashes.jpg" loading="lazy" alt="Close view of long, separated lashes"></figure>
+      <h3>Lashes</h3><p>Lifted, tinted or extended one by one, to suit your eye and not a trend.</p></article>
+    <article><figure><img src="images/hair.jpg" loading="lazy" alt="Long brown hair with soft waves, seen from behind"></figure>
+      <h3>Hair</h3><p>Cuts that still look good when you wash them at home, and soft, believable colour.</p></article>
+  </section>
+
+  <section class="room">
+    <figure><img src="images/studio.jpg" loading="lazy" alt="Bright studio with marble floor, round lit mirrors and black chairs"></figure>
+    <div><h2>A calm place in a loud city</h2><p>Daylight, a good chair and no queue behind you. We leave time between appointments, so yours starts when we said it would.</p></div>
+  </section>
+
+  <section class="prices" id="prices"><h2>Prices</h2><div class="lists" id="lists"></div></section>
+
+  <section class="book" id="book">
+    <figure><img src="images/detail.jpg" loading="lazy" alt="Close view of glossy pink nails and a silver ring"></figure>
+    <form id="form" novalidate>
+      <h2>Book an appointment</h2>
+      <p class="intro">Choose a treatment and a day, and you will see the times that are still free.</p>
+      <div class="two">
+        <div><label for="service">Treatment</label><select id="service"></select></div>
+        <div><label for="day">Day</label><select id="day"></select></div>
+      </div>
+      <fieldset><legend>Time</legend><div class="times" id="times"></div></fieldset>
+      <div class="two">
+        <div><label for="name">Name</label><input id="name" autocomplete="name"></div>
+        <div><label for="phone">Phone</label><input id="phone" type="tel" autocomplete="tel"></div>
+      </div>
+      <p class="error" id="error" role="alert"></p>
+      <button class="btn">Book appointment</button>
+    </form>
+  </section>
+</main>
+<footer><span class="logo">Sedef</span><p>Tuesday to Saturday<br>10:00 to 19:00</p><small>Sedef is an invented studio. Photos from Pexels.</small></footer>
+
+<script>
+// Treatments: name, minutes, price in lek
+const services = {
+  Nails: [['Manicure', 40, 1200], ['Gel manicure', 60, 1800], ['Gel extensions', 120, 3500], ['Pedicure', 60, 2000]],
+  Lashes: [['Lift and tint', 60, 2500], ['Classic set', 120, 4000], ['Volume set', 150, 5000], ['Infill', 60, 2200]],
+  Hair: [['Cut and blow-dry', 60, 2000], ['Blow-dry', 45, 1200], ['Root colour', 90, 3500], ['Balayage', 180, 9000]]
+};
+const OPEN = 600, CLOSE = 1140;                                   // 10:00 and 19:00, in minutes
+const $ = id => document.getElementById(id);
+const lek = n => n.toLocaleString('en') + ' L';
+const clock = m => [Math.floor(m / 60), m % 60].map(n => String(n).padStart(2, '0')).join(':');
+const fullDate = d => d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+
+// Price lists and the treatment menu come from the same data
+$('lists').innerHTML = Object.entries(services).map(([group, items]) =>
+  `<div><h3>${group}</h3><ul>${items.map(([n, , p]) => `<li><span>${n}</span><span>${lek(p)}</span></li>`).join('')}</ul></div>`).join('');
+$('service').innerHTML = Object.entries(services).map(([group, items]) =>
+  `<optgroup label="${group}">${items.map(([n]) => `<option>${n}</option>`).join('')}</optgroup>`).join('');
+
+// The next ten open days (closed on Sunday and Monday)
+const days = [], today = new Date();
+for (let i = 1; days.length < 10; i++) {
+  const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
+  if (d.getDay() > 1) days.push(d);
+}
+$('day').innerHTML = days.map((d, i) => `<option value="${i}">${fullDate(d)}</option>`).join('');
+
+const chosen = () => Object.values(services).flat().find(s => s[0] === $('service').value);
+// Demo only: some half hours are already taken, always the same ones for the same date
+const taken = (d, t) => (d.getDate() * 7 + t / 30 * 5) % 9 < 2;
+// A start time is free when every half hour of the treatment is free and it ends before closing
+function freeTimes() {
+  const day = days[$('day').value], length = chosen()[1], result = [];
+  for (let start = OPEN; start + length <= CLOSE; start += 30) {
+    let free = true;
+    for (let t = start; t < start + length; t += 30) if (taken(day, t)) free = false;
+    if (free) result.push(start);
+  }
+  return result;
+}
+function showTimes() {
+  $('times').innerHTML = freeTimes().map(t => `<label><input type="radio" name="time" value="${t}"><span>${clock(t)}</span></label>`).join('')
+    || 'This day is full for this treatment. Please try another day.';
+}
+$('service').onchange = $('day').onchange = showTimes;
+showTimes();
+
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const time = document.querySelector('[name=time]:checked');
+  const fail = (text, el) => { $('error').textContent = text; el?.focus(); };
+  if (!time) return fail('Choose a time.', document.querySelector('[name=time]'));
+  if ($('name').value.trim().length < 2) return fail('Enter your name.', $('name'));
+  if ($('phone').value.replace(/\D/g, '').length < 8) return fail('Enter a phone number with at least 8 digits.', $('phone'));
+  const [name, length, price] = chosen(), start = +time.value;
+  const done = document.createElement('div');
+  done.innerHTML = `<h2 tabindex="-1"></h2><p class="intro">${name}, ${lek(price)}<br>${fullDate(days[$('day').value])}, ${clock(start)} to ${clock(start + length)}</p>
+    <p>This is a demo, so no appointment was made and nothing was sent.</p>`;
+  done.querySelector('h2').textContent = `See you soon, ${$('name').value.trim().split(' ')[0]}`;
+  $('form').replaceChildren(done); done.querySelector('h2').focus();
+};
+</script>
+</body>
+</html>
