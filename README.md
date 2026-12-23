@@ -1,0 +1,20 @@
+# Jeton Xara: portfolio
+
+My portfolio website and the concept projects in it. Everything is plain HTML, CSS and JavaScript, with no build step. Timon uses three.js for its 3D view, but the simulator, brain and training are written from zero.
+
+**Live site:** https://jetonxara.github.io
+
+| Project | What it does |
+|---|---|
+| [Fillo](projects/fillo) | A programming language in Albanian that works like Python, with its own compiler, virtual machine, lessons and guide. A small neural network, trained from zero, writes Fillo code from questions in Albanian or English. Programs can be exported to Python |
+| [Timon](projects/timon) | A small neural network that teaches itself to drive in 3D. Finished 287 of 300 unseen tracks |
+| [Fije](projects/clothing-shop) | Online clothing shop with colours, sizes, cart and a demo checkout |
+| [Kthesa](projects/bar) | Cocktail bar with recipes and a room you can turn to choose a table |
+| [Vale & Orsett](projects/law-firm) | Law firm website that guides visitors to the right lawyer |
+| [Sedef](projects/beauty-studio) | Beauty studio website with prices and appointment booking |
+
+The businesses are invented. Bookings stay in the browser and nothing is sent.
+
+Photos in Sedef are from [Pexels](https://www.pexels.com/license/). The pictures in Fije, Kthesa and Vale & Orsett were made with AI.
+
+Built with the help of AI tools.
