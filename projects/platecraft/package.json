@@ -1,8 +1,0 @@
-{
-  "name": "platecraft",
-  "private": true,
-  "type": "module",
-  "scripts": { "build": "node build.mjs", "single": "node build.mjs --single" },
-  "dependencies": { "three": "0.170.0" },
-  "devDependencies": { "esbuild": "^0.28.0" }
-}
