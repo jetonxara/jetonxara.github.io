@@ -1455,7 +1455,10 @@ async function boot() {
 }
 boot().catch((err) => {
   console.error(err)
+  const c = document.createElement('canvas')
   $('#loading').textContent =
-    'Could not start. Extract the full folder and open index.html in a browser with WebGL enabled.'
+    c.getContext('webgl2') || c.getContext('webgl')
+      ? 'Could not start. Please reload the page.'
+      : 'This page needs 3D graphics (WebGL), and your browser has it turned off.'
   $('progress').hidden = true
 })
