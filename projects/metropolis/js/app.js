@@ -891,7 +891,8 @@ function controls() {
 }
 let follow = null
 // --- Driving ---
-let drive = null
+let drive = null,
+  cityMap = null
 function startDrive() {
   setMode('pick')
   stopTracking()
@@ -906,12 +907,14 @@ function startDrive() {
   setTimeout(() => ($('#keys').style.opacity = 0), 9000)
   drive.start(sim)
   pressed('#self', false)
+  pressed('#mode', !drive.easy)
   $('#map').focus({ preventScroll: true })
 }
 function stopDrive() {
   if (!drive?.on) return
   drive.stop()
   document.body.classList.remove('driving')
+  if (cityMap?.open) cityMap.show(false)
   $('#hud').hidden = true
   view.overlay('guide', [], 0, 0, 0)
   $('#map').blur()
@@ -935,7 +938,23 @@ function driveControls() {
   const camera = () => {
     drive.camera = { chase: 'driver', driver: 'high', high: 'chase' }[drive.camera]
   }
+  const mode = () => {
+    drive.mode()
+    pressed('#mode', !drive.easy)
+  }
+  $('#mode').onclick = (e) => (mode(), e.currentTarget.blur())
   $('#self').onclick = (e) => (self(), e.currentTarget.blur())
+  const big = () => {
+    if (!cityMap) {
+      cityMap = new M.BigMap(view, landmarks, (...to) => {
+        drive.go(...to)
+        cityMap.show(false)
+      })
+    }
+    drive.keys.clear()
+    cityMap.show(!cityMap.open)
+  }
+  $('#miniOpen').onclick = big
   $('#camera').onclick = (e) => (camera(), e.currentTarget.blur())
   $('#sound').onclick = (e) => {
     drive.loud = !drive.loud
@@ -949,6 +968,10 @@ function driveControls() {
     (e) => {
       if (!drive?.on || e.target.matches('select') || e.ctrlKey || e.metaKey) return
       e.stopPropagation()
+      if (cityMap?.open) {
+        if (['Escape', 'KeyM'].includes(e.code)) cityMap.show(false)
+        return
+      }
       if (used.includes(e.code)) {
         drive.keys.add(e.code)
         e.preventDefault()
@@ -957,6 +980,15 @@ function driveControls() {
       if (e.code === 'Escape') stopDrive()
       if (e.code === 'KeyC') camera()
       if (e.code === 'KeyP') self()
+      if (e.code === 'KeyM') big()
+      if (e.code === 'KeyT') mode()
+      if (e.code === 'KeyV') drive.world.mine.colour()
+      if (e.code === 'KeyG') {
+        drive.motion.auto = !drive.motion.auto
+        drive.say(drive.motion.auto ? 'Automatic gears' : 'Gears by hand: E up, Q down')
+      }
+      if (e.code === 'KeyE') drive.motion.change(1)
+      if (e.code === 'KeyQ') drive.motion.change(-1)
       if (e.code === 'KeyR') drive.rescue()
       if (e.code === 'KeyH') drive.sound.horn(true)
     },
@@ -1064,6 +1096,11 @@ function dashboard(d, now) {
   const talk = now < d.until
   if ($('#say').classList.contains('on') !== talk) $('#say').classList.toggle('on', talk)
   if (talk && $('#say').textContent !== d.message) $('#say').textContent = d.message
+  const m = d.motion
+  $('#revs .now').style.strokeDasharray = Math.min(100, (m.rpm / M.CAR.red) * 100).toFixed(1) + ' 200'
+  $('#revs').classList.toggle('high', m.rpm > M.CAR.red * 0.88)
+  const gear = m.gear < 0 ? 'R' : d.speed < 0.3 && !d.gas ? 'N' : String(m.gear)
+  if ($('#gear').textContent !== gear) $('#gear').textContent = gear
   if (now - (dashboard.at || 0) < 80) return
   dashboard.at = now
   pressed('#self', d.self)
@@ -1272,7 +1309,10 @@ function picture(now) {
       drive.themed = view.night
     }
     if (drive.sim !== sim) drive.sim = sim
-    drive.frame(now, elapsed, Math.min(1, accumulator / 0.2), running)
+    // While you look at the map your car waits, unless it drives itself
+    const map = cityMap?.open
+    if (map) cityMap.draw(drive, sim, view.night)
+    drive.frame(now, elapsed, Math.min(1, accumulator / 0.2), running && (!map || drive.self), map)
     return
   }
   view.roll(now)
@@ -1382,6 +1422,9 @@ async function boot() {
   })
   await stage(2, 'Building ' + num(CITY.buildings.length) + ' footprints…')
   view = new M.CityView($('#map'), CITY, graph)
+  M.loadLooks()
+    .then(() => (view.dirty = true))
+    .catch(() => {}) // without the pictures the walls stay plain
   await stage(3, 'Preparing the morning commute…')
   resetCamera()
   createRuns()

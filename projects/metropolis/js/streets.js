@@ -130,13 +130,64 @@
     g.computeVertexNormals()
     return g
   }
+  // A crown of twigs: flat pictures that point in all directions, lit as one round thing
+  function twigs() {
+    const pos = [],
+      nor = [],
+      uv = [],
+      rng = M.random(77),
+      o = new T.Object3D(),
+      v = new T.Vector3()
+    for (let i = 0; i < 24; i++) {
+      const y = 1 - (2 * (i + 0.5)) / 24,
+        a = i * 2.39996,
+        r = Math.sqrt(1 - y * y),
+        d = new T.Vector3(Math.cos(a) * r, y, Math.sin(a) * r),
+        size = 0.62 + rng() * 0.2
+      o.position.copy(d).multiplyScalar(0.55 + rng() * 0.14)
+      o.lookAt(d.x * 3 + rng() - 0.5, d.y * 3 + rng() - 0.5, d.z * 3 + rng() - 0.5)
+      o.rotateX((rng() - 0.5) * 1.1)
+      o.rotateY((rng() - 0.5) * 1.1)
+      o.rotateZ(rng() * 6)
+      o.updateMatrix()
+      for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) {
+        v.set(x * size, z * size, 0).applyMatrix4(o.matrix)
+        pos.push(v.x, v.y, v.z)
+        v.normalize().lerp(d, 0.4).normalize()
+        nor.push(v.x, v.y, v.z)
+        uv.push((x + 1) / 2, (z + 1) / 2)
+      }
+    }
+    const g = new T.BufferGeometry()
+    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
+    g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3))
+    g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+    return g
+  }
   class StreetScene {
     constructor(scene, view) {
       this.view = view
+      this.phone = Math.min(innerWidth, innerHeight) < 600
       this.props = instances(scene, new T.BoxGeometry(), 14000)
       this.edges = instances(scene, new T.BoxGeometry(), 26000)
+      this.trunks = instances(scene, new T.CylinderGeometry(0.34, 0.5, 1, 8, 1, true), 4000, new T.MeshLambertMaterial())
       this.crowns = [crown(0), crown(1)]
       this.leaves = instances(scene, this.crowns[0], 7000, new T.MeshLambertMaterial({ flatShading: true }))
+      // Close to the car the trees have real leaves. They share the places of the plain ones, which step aside for them
+      this.leafy = { value: 0 }
+      this.leaves.material.onBeforeCompile = (s) => {
+        s.uniforms.leafy = this.leafy
+        s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform int leafy;').replace('#include <begin_vertex>', '#include <begin_vertex>\n if(gl_InstanceID<leafy)transformed*=0.;')
+      }
+      this.foliage = new T.InstancedMesh(twigs(), new T.MeshLambertMaterial({ alphaTest: 0.42, side: T.DoubleSide }), 7000)
+      this.foliage.material.color.setRGB(3.3, 2.8, 2.9)
+      this.foliage.instanceMatrix = this.leaves.instanceMatrix
+      this.foliage.instanceColor = this.leaves.instanceColor
+      this.foliage.count = 0
+      this.foliage.frustumCulled = false
+      // Leaves look the same from both sides
+      this.foliage.material.onBeforeCompile = (s) => (s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection=1.; vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;'))
+      scene.add(this.foliage)
       this.shade = new T.InstancedMesh(this.crowns[0], M.shadeMaterial(true), 7000)
       this.shade.instanceMatrix = this.leaves.instanceMatrix
       this.shade.frustumCulled = false
@@ -164,10 +215,11 @@
         }),
       )
       this.pools.renderOrder = 23
-      this.all = [this.props, this.leaves, this.bulbs, this.edges, this.pools]
+      this.all = [this.props, this.foliage, this.leaves, this.bulbs, this.edges, this.trunks, this.pools]
       this.made = new Map()
       this.signs = []
       this.posts = []
+      this.parked = []
     }
     // Everything that stands in one square
     square(k) {
@@ -179,7 +231,7 @@
       if (old) return old
       const c = view.cells.get(k),
         graph = view.graph,
-        out = { props: new Batch(), edges: new Batch(), leaves: new Batch(), pools: new Batch(), signs: [], posts: [] }
+        out = { props: new Batch(), edges: new Batch(), leaves: new Batch(), pools: new Batch(), trunks: new Batch(), signs: [], posts: [], parked: [] }
       const x0 = Math.floor((k + 500) / 1000) * S,
         z0 = (k - Math.floor((k + 500) / 1000) * 1000) * S
       const inside = (x, z) => x >= x0 && x < x0 + S && z >= z0 && z < z0 + S
@@ -211,11 +263,24 @@
                 len = (j - from) * cell,
                 t = Math.atan2(dz, dx)
               out.edges.put(x, 0.12, z, len, 0.14, 0.34, night ? '#445369' : '#888984', t)
-              out.edges.put(x, 0.205, z, len, 0.03, 0.34, night ? '#7d8f9e' : '#d3cec1', t)
+              out.edges.put(x, 0.205, z, len, 0.03, 0.34, night ? '#5c6a7a' : low ? '#aaa69c' : '#d3cec1', t)
               from = -1
             }
           }
         }
+        // Parked cars, half on the pavement as usual here. Only where there is really room for them
+        if (low && this.solid && (r.level || 0) === 0 && r.rank >= 3 && !e.high)
+          for (const side of r.oneway ? [1] : [1, -1])
+            for (let s = Math.max(left, 5) + 3, n = 0; s < Math.min(right, l - 5) - 3; s += 6.4, n++) {
+              if (M.dice(Math.round(a.x * 3 + 90000), Math.round(a.z * 3 + 90000), n * 2 + (side > 0 ? 1 : 0)) > (r.rank === 5 ? 0.3 : 0.4)) continue
+              const off = side * (h + 0.95),
+                x = a.x + dx * s - dz * off,
+                z = a.z + dz * s + dx * off
+              if (!inside(x, z) || (e.from.crossing && s < 9) || (e.to.crossing && l - s < 9)) continue
+              if ([-2.6, 0, 2.6].some((k) => this.solid.push(x + dx * k, z + dz * k, 0, 1.15) || this.solid.wet(x + dx * k, z + dz * k) || graph.over(x + dx * k, z + dz * k, 0.4, true).some((o) => o.e.road !== r && Math.abs(o.side) < o.e.road.width / 2 + 0.9))) continue
+              const id = Math.floor(M.dice(Math.round(x * 4 + 90000), Math.round(z * 4 + 90000), 5) * 4096)
+              out.parked.push({ x, z, angle: Math.atan2(dz, dx) + (side < 0 ? Math.PI : 0), c: { id: id % 9 === 4 ? id + 1 : id, idle: true, v: 0, kind: 'car' } })
+            }
         if ((r.level || 0) === 0 && r.rank < 4)
           for (let s = 15 + ((32 - (along % 32)) % 32); s < l - 3; s += 32) {
             const side = (r.oneway || Math.floor((s + along) / 32) % 2 ? 1 : -1) * (h + 0.8),
@@ -247,11 +312,11 @@
         // At street level the crowns are smaller and higher, so they do not hang in front of the car
         const h = (2.1 + Math.abs(Math.sin(a * b)) * 1.8) * (low ? 0.74 : 1),
           up = low ? 1.5 : 0
-        p.put(a, 2 + up / 2, b, 0.34, 4 + up, 0.34, '#52493c')
+        out.trunks.put(a, 2 + up / 2, b, 0.36, 4 + up, 0.36, low && !night ? ['#6f6455', '#7c7263', '#5f564a'][Math.floor(a * 7 + b) & 1] : '#52493c')
         out.leaves.put(a, h + 2 + up, b, h, h * 1.24, h, night ? '#1d6156' : '#54854b')
         out.leaves.put(a - 0.4, h * 1.6 + 2 + up, b - 0.6, h * 0.79, h * 0.79, h * 0.79, night ? '#2f7868' : '#80a858')
       }
-      for (const n of ['props', 'edges', 'leaves', 'pools']) out[n].done()
+      for (const n of ['props', 'edges', 'leaves', 'trunks', 'pools']) out[n].done()
       if (this.made.size > 1600) this.made.clear()
       this.made.set(name, out)
       return out
@@ -267,10 +332,9 @@
       const parts = []
       let more = false
       const tail = (this.view.night ? 'n' : 'd') + (this.low ? 'l' : 'h')
-      for (const [k] of near) {
-        const have = this.made.get(k + tail)
-        if (have) parts.push(have)
-        else if (performance.now() < until) parts.push(this.square(k))
+      for (const [k, far] of near) {
+        const part = this.made.get(k + tail) || (performance.now() < until ? this.square(k) : null)
+        if (part) ((part.far = far), parts.push(part))
         else more = true
       }
       const key = near.length + tail + ':' + parts.length + ':' + (near[0]?.[0] || 0)
@@ -279,10 +343,14 @@
         this.filled = performance.now()
         this.fine = this.low || near.length < 40
         this.leaves.geometry = this.shade.geometry = this.crowns[this.fine ? 1 : 0]
-        for (const n of ['props', 'edges', 'leaves', 'pools']) this[n].fill(parts.map((a) => a[n]))
+        for (const n of ['props', 'edges', 'leaves', 'trunks', 'pools']) this[n].fill(parts.map((a) => a[n]))
         this.shade.count = this.leaves.count
+        const real = this.low && M.leaf.value
+        if (real && !this.foliage.material.map) ((this.foliage.material.map = M.leaf.value), (this.foliage.material.needsUpdate = true))
+        this.foliage.count = this.leafy.value = real ? Math.min(this.leaves.count, parts.reduce((n, a) => n + (a.far < (this.phone ? 75 : 130) ? a.leaves.count : 0), 0)) : 0
         this.signs = parts.flatMap((a) => a.signs)
         this.posts = parts.flatMap((a) => a.posts)
+        this.parked = parts.flatMap((a) => a.parked)
       }
       return more
     }

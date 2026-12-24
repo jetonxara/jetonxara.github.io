@@ -3,6 +3,41 @@
   'use strict'
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x))
 
+  // The rectangle around a house, along its longest wall. Null when the house is not nearly a rectangle
+  function hip(p, area) {
+    let long = 0,
+      ux = 1,
+      uz = 0
+    for (let k = 0; k < p.length; k += 2) {
+      const l = (k + 2) % p.length,
+        d = Math.hypot(p[l] - p[k], p[l + 1] - p[k + 1])
+      if (d > long) ((long = d), (ux = (p[l] - p[k]) / d), (uz = (p[l + 1] - p[k + 1]) / d))
+    }
+    let s0 = 1e9,
+      s1 = -1e9,
+      t0 = 1e9,
+      t1 = -1e9
+    for (let k = 0; k < p.length; k += 2) {
+      const s = p[k] * ux + p[k + 1] * uz,
+        t = -p[k] * uz + p[k + 1] * ux
+      s0 = Math.min(s0, s)
+      s1 = Math.max(s1, s)
+      t0 = Math.min(t0, t)
+      t1 = Math.max(t1, t)
+    }
+    let a = (s1 - s0) / 2,
+      b = (t1 - t0) / 2
+    const s = (s0 + s1) / 2,
+      t = (t0 + t1) / 2
+    if (area < a * b * 4 * 0.8 || Math.min(a, b) < 2.4 || Math.min(a, b) > 8 || Math.max(a, b) > 17) return null
+    const x = s * ux - t * uz,
+      z = s * uz + t * ux
+    if (b > a) {
+      ;[ux, uz] = [-uz, ux]
+      ;[a, b] = [b, a]
+    }
+    return { x, z, ux, uz, a, b }
+  }
   function blocks(city) {
     // Store local facade coordinates for procedural illuminated windows.
     const tiles = new Map()
@@ -26,16 +61,51 @@
       const seed = ((index * 7919) % 571) / 571
       const roofs = T.ShapeUtils.triangulateShape(verts, [])
       // Corners are shared, and every face looks outwards. That halves the work for the graphics card
-      const first = pos.length / 3
-      for (let j = 0; j < n; j++) {
-        pos.push(p[2 * j], h, p[2 * j + 1])
-        attr.push(1, seed, 1)
-        uv.push(0, 0)
-      }
+      // details: light, number of the house plus kind (0 wall, 1 flat roof, 2 tiles, 3 under the eaves, 4 wall with shops), length, height
+      const first = pos.length / 3,
+        put = (x, y, z, light, kind, s = 0, t = 0, length = 0) => {
+          pos.push(x, y, z)
+          attr.push(light, seed + kind, length, h)
+          uv.push(s, t)
+          return pos.length / 3 - 1
+        }
+      for (let j = 0; j < n; j++) put(p[2 * j], h, p[2 * j + 1], 1, 1)
       for (const [a, b, c] of roofs) {
         const up = (verts[b].y - verts[a].y) * (verts[c].x - verts[a].x) - (verts[b].x - verts[a].x) * (verts[c].y - verts[a].y) > 0
         add(first + a, first + (up ? b : c), first + (up ? c : b))
         ids.push(index)
+      }
+      // Low houses with a simple outline get a real tiled roof
+      const box = h < 11.5 && seed > 0.24 && Math.abs(area) > 60 && n <= 9 ? hip(p, Math.abs(area) / 2) : null
+      if (box) {
+        const { x, z, ux, uz, a, b } = box,
+          at = (s, t, y) => [x + ux * s - uz * t, y, z + uz * s + ux * t],
+          A = a + 0.45,
+          B = b + 0.45,
+          top = h + B * 0.46,
+          low = h - 0.02,
+          slope = Math.hypot(B, top - low),
+          r = Math.max(0, A - B * 0.92)
+        // Each side of the roof: eave, ridge, and which way it looks
+        for (const [e, f, g, k, side] of [
+          [[-A, B], [A, B], [r, 0], [-r, 0], [0, 1]],
+          [[A, -B], [-A, -B], [-r, 0], [r, 0], [0, -1]],
+          [[A, B], [A, -B], [r, 0], null, [1, 0]],
+          [[-A, -B], [-A, B], [-r, 0], null, [-1, 0]],
+        ]) {
+          const nx = ux * side[0] - uz * side[1],
+            nz = uz * side[0] + ux * side[1],
+            light = 0.72 + 0.28 * (0.62 * -nx - 0.78 * nz),
+            w = Math.hypot(f[0] - e[0], f[1] - e[1]),
+            q = [e, f, g, k].filter(Boolean).map((c, i) => put(...at(c[0], c[1], i > 1 ? top : low), light, 2, i === 0 ? 0 : i === 1 ? w : k ? (i === 2 ? w / 2 + r : w / 2 - r) : w / 2, i > 1 ? slope : 0))
+          add(q[0], q[1], q[2])
+          ids.push(index)
+          if (k) (add(q[0], q[2], q[3]), ids.push(index))
+        }
+        const q = [[-A, -B], [A, -B], [A, B], [-A, B]].map((c) => put(...at(c[0], c[1], low), 0.5, 3))
+        add(q[0], q[1], q[2])
+        add(q[0], q[2], q[3])
+        ids.push(index, index)
       }
       for (let j = 0; j < n; j++) {
         const k = 2 * j,
@@ -44,22 +114,26 @@
           z = p[k + 1],
           u = p[l],
           v = p[l + 1]
-        const length = Math.hypot(x - u, v - z) || 1
-        const light = 0.5 + (0.5 * Math.sign(area) * (0.62 * (u - x) - 0.78 * (v - z))) / length
-        const i = pos.length / 3
-        pos.push(x, 0, z, u, 0, v, u, h, v, x, h, z)
-        uv.push(0, 0, length, 0, length, h, 0, h)
-        for (let q = 0; q < 4; q++) attr.push(light, seed, 0)
+        const real = Math.hypot(x - u, v - z) || 1,
+          length = M.even(real)
+        const light = 0.5 + (0.5 * Math.sign(area) * (0.62 * (u - x) - 0.78 * (v - z))) / real
+        const kind = (h > 8.5 || seed < 0.42) && M.shopWall(x, z, u, v, area) ? 4 : 0,
+          // Letters must not be the wrong way round
+          [s, t] = area > 0 ? [length, 0] : [0, length]
+        const i = put(x, 0, z, light, kind, s, 0, length)
+        put(u, 0, v, light, kind, t, 0, length)
+        put(u, h, v, light, kind, t, h, length)
+        put(x, h, z, light, kind, s, h, length)
         if (area > 0) add(i, i + 2, i + 1, i, i + 3, i + 2)
         else add(i, i + 1, i + 2, i, i + 2, i + 3)
         ids.push(index, index)
       }
     })
     const mat = new T.ShaderMaterial({
-      uniforms: { night: { value: 1 }, lift: { value: 1 }, real: { value: 0 }, ...M.air, sat: M.floor.sat, satNear: M.floor.satNear, satFar: M.floor.satFar, satNearBox: M.floor.satNearBox, satFarBox: M.floor.satFarBox },
+      uniforms: { night: { value: 1 }, lift: { value: 1 }, real: { value: 0 }, ...M.air, ...M.looks, grain: M.floor.grain, sat: M.floor.sat, satNear: M.floor.satNear, satFar: M.floor.satFar, satNearBox: M.floor.satNearBox, satFarBox: M.floor.satFarBox },
       vertexShader: `
-  attribute vec3 details;
-  varying vec3 face;
+  attribute vec4 details;
+  varying vec4 face;
   varying vec2 wall;
   varying vec3 at3;
   varying float far;
@@ -70,7 +144,7 @@
   }`,
       fragmentShader: `
   uniform float night,real;
-  varying vec3 face;
+  varying vec4 face;
   varying vec2 wall;
   varying vec3 at3;
   varying float far;
@@ -80,12 +154,13 @@
   float rand(vec2 p){return fract(sin(dot(p,vec2(21.32,73.37)))*1254.215);}
   void main(){
    if(real>.5){gl_FragColor=vec4(air(facade(),at3,far),1.);return;}
-   float l=face.x,s=face.y;
+   float l=face.x,s=fract(face.y+.0001),kind=floor(face.y+.0001);
    vec3 dark=mix(vec3(.045,.079,.134),vec3(.158,.26,.37),l)*(.76+.45*s);
    vec3 day=mix(vec3(.47,.49,.51),vec3(.88,.85,.8),l)*(.9+.15*s);
-   if(face.z>.5){
+   if(kind>.5&&kind<3.5){
     dark=mix(vec3(.147,.218,.313),vec3(.27,.371,.469),s);
     day=mix(vec3(.89,.88,.845),vec3(.99,.965,.91),s);
+    if(kind>1.5){ day*=.80+.22*l; dark*=.72+.34*l; }
    }else{
     vec2 w=wall/vec2(3.6,3.3);
     vec2 f=fract(w);
@@ -103,7 +178,7 @@
     for (const tile of tiles.values()) {
       const geo = new T.BufferGeometry()
       geo.setAttribute('position', new T.Float32BufferAttribute(tile.pos, 3))
-      geo.setAttribute('details', new T.Float32BufferAttribute(tile.attr, 3))
+      geo.setAttribute('details', new T.Float32BufferAttribute(tile.attr, 4))
       geo.setAttribute('uv', new T.Float32BufferAttribute(tile.uv, 2))
       geo.setIndex(tile.index)
       geo.computeBoundingSphere()
@@ -221,6 +296,7 @@
       this.scene.add(this.sunlight, this.skylight)
       this.look = 'plain'
       this.wet = 0
+      M.markStreets(graph)
       this.city = blocks(data)
       this.city.mat.uniforms.night.value = this.night ? 1 : 0
       this.scene.background.set(this.night ? '#0a1625' : '#a4babb')
@@ -277,6 +353,7 @@
       )
       this.responder.visible = false
       this.scene.add(this.responder)
+      this.edge = new M.Edge(this)
       this.mapLight()
       this.resize()
       this.controls()
@@ -338,8 +415,10 @@
       return this.ray.ray.intersectPlane(this.plane, new T.Vector3())
     }
     move(x, z, zoom = this.zoom) {
-      this.target.x = clamp(x, -this.data.bounds[0], this.data.bounds[0])
-      this.target.z = clamp(z, -this.data.bounds[1], this.data.bounds[1])
+      // Not into the mist where nothing is left to see
+      const [bx, bz] = this.data.bounds
+      this.target.x = clamp(x, 1200 - bx, bx - 1200)
+      this.target.z = clamp(z, 1200 - bz, bz - 1200)
       this.zoom = clamp(zoom, 0.18, 34)
       this.update()
     }
@@ -688,7 +767,7 @@
         if (this.cars.instanceColor) this.cars.instanceColor.needsUpdate = true
       }
       this.street.parts.commit()
-      this.renderer.render(this.scene, this.camera)
+      this.edge.render()
       this.dirty = false
     }
   }

@@ -18,7 +18,8 @@
   }
   // Lane zero is the inside lane. Buses keep to the outer lane.
   function laneOf(c, e) {
-    return c.kind === 'bus' ? e.lanes - 1 : c.id % e.lanes
+    if (c.kind === 'bus') return e.lanes - 1
+    return c.lane == null ? c.id % e.lanes : Math.min(c.lane, e.lanes - 1)
   }
   function sample(c, d) {
     let k = c.k,
@@ -31,8 +32,25 @@
       d -= e.length
       e = c.path[++k]
     }
-    const side = (e.offset + laneOf(c, e) + 0.5) * e.road.laneWidth
+    let lane = laneOf(c, e)
+    if (c.shift) {
+      const s = c.shift.s * c.shift.s * (3 - 2 * c.shift.s)
+      lane += (Math.min(c.shift.from, e.lanes - 1) - lane) * (1 - s)
+    }
+    const side = (e.offset + lane + 0.5) * e.road.laneWidth - (c.dodge || 0)
     return [e.from.x + d * e.dx - side * e.dz, e.from.z + d * e.dz + side * e.dx, M.height(e, d)]
+  }
+  // Which way will this car turn soon? -1 left, 1 right, 0 straight on
+  function blinker(c) {
+    if (c.shift) return c.shift.to > c.shift.from ? 1 : -1
+    for (let k = c.k, ahead = c.e.length - c.d; k + 1 < c.path.length && ahead < 32; k++) {
+      const a = c.path[k],
+        b = c.path[k + 1],
+        cross = a.dx * b.dz - a.dz * b.dx
+      if (Math.abs(cross) > 0.5 && a.to.out.length > (a.road.oneway ? 1 : 2)) return Math.sign(cross)
+      ahead += b.length
+    }
+    return 0
   }
   function makeCar(id, trips, offset) {
     const trip = trips[(id * 73 + offset * 137) % trips.length]
@@ -269,6 +287,13 @@
         } else ctrl.check = this.t + 5
       }
     }
+    // Nobody comes towards us on the other side
+    free(e, d) {
+      const back = e.to.out.find((r) => r.to === e.from && r.road === e.road)
+      if (!back) return true
+      const at = back.length - d
+      return !(this.groups.get(back.id) || []).some((v) => v.d < at + 6 && at - v.d < 32)
+    }
     // Is there room behind the junction for this car?
     exit(c) {
       for (let k = c.k + 1, far = 0; k < c.path.length && far < 14; k++) {
@@ -277,6 +302,52 @@
         far += e.length
       }
       return true
+    }
+    // The next car ahead of a point in a lane, and the one behind it, in metres
+    room2(c, lane) {
+      const e = c.e
+      let front = 90,
+        back = 90,
+        fast = 0
+      for (const v of this.groups.get(e.id) || []) {
+        if (v === c || laneOf(v, e) !== lane) continue
+        const d = v.d - c.d
+        if (d >= 0) front = Math.min(front, d)
+        else if (-d < back) ((back = -d), (fast = v.v))
+      }
+      const next = c.path[c.k + 1]
+      if (front === 90 && next) for (const v of this.groups.get(next.id) || []) if (laneOf(v, next) === Math.min(lane, next.lanes - 1)) front = Math.min(front, e.length - c.d + v.d)
+      return { front, back, fast }
+    }
+    // Change the lane: because the next turn needs it, or because the car ahead is slow
+    lanes(c) {
+      const e = c.e,
+        now = laneOf(c, e)
+      let want = null
+      for (let k = c.k, far = e.length - c.d; k + 1 < c.path.length && far < 90; k++) {
+        const a = c.path[k],
+          b = c.path[k + 1],
+          cross = a.dx * b.dz - a.dz * b.dx
+        if (Math.abs(cross) > 0.5) {
+          want = cross < 0 ? 0 : e.lanes - 1
+          break
+        }
+        far += b.length
+      }
+      const mine = this.room2(c, now),
+        you = c.ahead < 34
+      const slow = mine.front < 24 && c.v < e.road.speed * 0.62
+      let to = null
+      if (want !== null && want !== now) to = now + Math.sign(want - now)
+      else if (want === null && (slow || you)) {
+        for (const n of [now - 1, now + 1]) if (n >= 0 && n < e.lanes && (you || this.room2(c, n).front > mine.front + 12)) to = n
+      }
+      if (to === null) return
+      const r = this.room2(c, to)
+      if (r.front < 9 + c.v * 0.5 || r.back < 7 + Math.max(0, r.fast - c.v) * 1.6) return
+      c.shift = { from: now, to, s: 0 }
+      c.lane = to
+      this.changes = (this.changes || 0) + 1
     }
     step() {
       const dt = 0.2
@@ -292,7 +363,11 @@
         }
         c.travel = 0
         const e = c.e
-        const half = c.kind === 'bus' ? 5 : 2.2
+        const half = c.kind === 'bus' ? 5 : 2.2,
+          // Everybody drives a little differently, from careful to in a hurry
+          nerve = c.kind === 'bus' ? 0.3 : (c.id * 0.7548776662) % 1
+        if (c.shift && (c.shift.s += dt / 2.2) >= 1) c.shift = null
+        if (e.lanes > 1 && c.kind !== 'bus' && !c.shift && c.v > 1.2 && e.length > 12 && c.d > 4 && (this.tickIndex + c.id) % 5 === 0) this.lanes(c)
         // OSM often divides a junction into links shorter than a vehicle.
         // Look ahead through them so the queue and stop line remain continuous.
         let gap = Infinity
@@ -333,17 +408,31 @@
         }
         // The person who drives through the city is a car like any other
         const you = this.guest
-        if (you && !(c.stuck > 9) && Math.abs(you.x - e.from.x) < 170 && Math.abs(you.z - e.from.z) < 170) {
+        c.ahead = Infinity
+        let around = 0
+        if (you && !(c.stuck > 30) && Math.abs(you.x - e.from.x) < 170 && Math.abs(you.z - e.from.z) < 170) {
           const side = (e.offset + laneOf(c, e) + 0.5) * e.road.laneWidth,
             px = you.x - (e.from.x + c.d * e.dx - side * e.dz),
             pz = you.z - (e.from.z + c.d * e.dz + side * e.dx),
             ahead = px * e.dx + pz * e.dz
-          if (ahead > 0 && ahead < 50 && Math.abs(pz * e.dx - px * e.dz) < 1.95 && Math.abs(you.y - M.height(e, c.d)) < 2.2) gap = Math.min(gap, ahead - half - 2.8)
+          if (ahead > 0 && ahead < 50 && Math.abs(pz * e.dx - px * e.dz) < 1.95 && Math.abs(you.y - M.height(e, c.d)) < 2.2) c.ahead = ahead
+          // You stand in the way and the other side is free: drive around you, slowly
+          const standing = Math.abs(ahead) < 17 && (you.v || 0) < 1.2 && Math.abs(you.y - M.height(e, c.d)) < 2.2
+          if (c.passing ? standing && ahead > -8 : standing && c.stuck > 3.5 && c.ahead < 14 && this.free(e, c.d)) {
+            c.passing = true
+            around = Math.max(0, 2.75 - (pz * e.dx - px * e.dz))
+            gap = Math.min(gap, 14)
+          } else {
+            c.passing = false
+            if (c.ahead < Infinity) gap = Math.min(gap, ahead - half - 2.8)
+          }
           if (c.shock > this.t) gap = Math.min(gap, 0)
         }
-        const desired = e.road.speed * this.weather * (c.kind === 'bus' ? 0.76 : 1)
+        if (!you) c.passing = false
+        c.dodge = (c.dodge || 0) + Math.max(-dt * 1.5, Math.min(dt * 1.5, Math.min(3.4, around) - (c.dodge || 0)))
+        const desired = e.road.speed * this.weather * (c.kind === 'bus' ? 0.76 : 0.9 + nerve * 0.2)
         // Look beyond short OSM subdivisions to brake before tight bends.
-        let target = Math.min(desired, Math.sqrt(5 * Math.max(0, gap - 1)), gap > 0 ? gap / 1.1 : 0)
+        let target = Math.min(desired, Math.sqrt(5 * Math.max(0, gap - 1)), gap > 0 ? gap / (1.22 - nerve * 0.24) : 0, c.passing ? 4 : Infinity)
         for (let k = c.k + 1, ahead = e.length - c.d; k < c.path.length && ahead < 45; k++) {
           const turn = c.path[k],
             dot = e.dx * turn.dx + e.dz * turn.dz
@@ -356,7 +445,7 @@
         }
         c.v = Math.max(
           0,
-          Math.min(c.v + dt * 2.3, Math.max(c.v - dt * 5, target), Math.max(0, gap) / dt),
+          Math.min(c.v + dt * (1.8 + nerve), Math.max(c.v - dt * 5, target), Math.max(0, gap) / dt),
         )
         c.travel = c.v * dt
         c.d += c.travel
@@ -436,5 +525,5 @@
       ]
     }
   }
-  Object.assign(M, { Simulation, demand })
+  Object.assign(M, { Simulation, demand, blinker })
 })(globalThis.Metropolis)

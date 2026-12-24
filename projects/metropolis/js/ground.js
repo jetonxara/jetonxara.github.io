@@ -64,10 +64,25 @@
    return mix(far,near,step(0.,min(e.x,e.y)));
   }`
   const ending = `
-  uniform float night,real,wet,time; uniform sampler2D grain;
+  uniform float night,real,wet,time,ready,lay,size; uniform sampler2D grain; uniform sampler2DArray floorC;
   ${M.airCode}
   ${M.satCode}
+  // A real surface, laid twice in different sizes so that no pattern repeats
+  const vec3 MID[6]=vec3[6](vec3(0.427,0.430,0.436),vec3(0.667,0.650,0.617),vec3(0.272,0.364,0.138),vec3(0.605,0.569,0.489),vec3(0.672,0.412,0.311),vec3(0.498,0.498,0.498));
+  vec2 SX,SY; float away;
+  vec3 surface(vec3 p,float id,float m){
+   vec2 q=p.xz/m; vec3 a=textureGrad(floorC,vec3(q,id),SX/m,SY/m).rgb; float w=.55*(1.-smoothstep(22.,48.,away));
+   if(w>0.)a*=mix(vec3(1.),textureGrad(floorC,vec3(q.yx*.23+.37,id),SX.yx*.23/m,SY.yx*.23/m).rgb/MID[int(id+.5)],w);
+   return a*mix(vec3(1.),vec3(.27,.33,.47),night);
+  }
+  vec3 wild(vec3 p){
+   float g=.75*smoothstep(.50,.62,texture2D(grain,p.xz*.0061).r), h=smoothstep(.56,.60,texture2D(grain,p.zx*.0043+.4).r); vec3 c=vec3(0.);
+   if(h<1.&&g<1.)c=surface(p,3.,5.); if(g>0.&&h<1.)c=mix(c,surface(p,2.,4.),g); if(h>0.)c=mix(c,surface(p,0.,4.)*1.42,h); return c;
+  }
   vec3 finish(vec3 c,vec3 p,float far){
+   if(real>.5){ SX=dFdx(p.xz); SY=dFdy(p.xz); away=far; }
+   if(real>.5&&ready>.5&&lay>-.5){ c=lay>8.5?wild(p):surface(p,lay,size); c*=.86+.28*texture2D(grain,p.xz*.0052).r; }
+   else
    if(real>.5){ float w=fwidth(p.x)+fwidth(p.z);
     c*=.90+.12*texture2D(grain,p.xz*.0042).r+.10*texture2D(grain,p.xz*.061).r;
     c*=1.+.20*(texture2D(grain,p.xz*.47).g-.5)*(1.-smoothstep(.05,.3,w)); }
@@ -142,9 +157,10 @@
    return over>0.&&cut>.5?max(abs(q.y)-k.y,over-.12):length(vec2(q.y,over))-k.y;
   }`,
   }
+  const lie = (id = -1, size = 1) => ({ lay: { value: id }, size: { value: size } })
   const strips = (day, dark, pad, extra = {}) =>
     layer({
-      uniforms: { ...u, ...M.air, pad: { value: new T.Vector2(...pad) }, day: { value: new T.Color().setStyle(day, T.LinearSRGBColorSpace) }, dark: { value: new T.Color().setStyle(dark, T.LinearSRGBColorSpace) }, day2: { value: new T.Color().setStyle(extra.day || day, T.LinearSRGBColorSpace) }, dark2: { value: new T.Color().setStyle(extra.dark || dark, T.LinearSRGBColorSpace) }, show: { value: 1 } },
+      uniforms: { ...u, ...M.air, ...M.looks, ...lie(extra.lay, extra.size), pad: { value: new T.Vector2(...pad) }, day: { value: new T.Color().setStyle(day, T.LinearSRGBColorSpace) }, dark: { value: new T.Color().setStyle(dark, T.LinearSRGBColorSpace) }, day2: { value: new T.Color().setStyle(extra.day || day, T.LinearSRGBColorSpace) }, dark2: { value: new T.Color().setStyle(extra.dark || dark, T.LinearSRGBColorSpace) }, show: { value: 1 } },
       vertexShader: stripShader.vertexShader.replace('varying vec2 q;', 'varying float grade; varying vec2 q;').replace('void main(){', 'void main(){ grade=B.y;'),
       fragmentShader: `
   ${vary} varying float grade; uniform vec3 day,dark,day2,dark2; uniform float show;
@@ -228,12 +244,12 @@
       const g = new T.PlaneGeometry(26000, 26000).rotateX(-Math.PI / 2)
       const mat = layer({
         transparent: false,
-        uniforms: { ...u, ...M.air },
+        uniforms: { ...u, ...M.air, ...M.looks, ...lie(9) },
         vertexShader: `${vary} void main(){ at3=position; vec4 p=modelViewMatrix*vec4(position,1.); far=-p.z; gl_Position=projectionMatrix*p; }`,
         fragmentShader: `${vary} ${ending}
   void main(){
    vec3 c=mix(vec3(.773,.769,.718),vec3(.075,.137,.220),night);
-   if(sat>.5)c=photo(at3.xz)*mix(vec3(1.),vec3(.20,.25,.38),night);
+   if(sat>.5){ gl_FragColor=vec4(air(photo(at3.xz)*mix(vec3(1.),vec3(.20,.25,.38),night),at3,far),1.); return; }
    gl_FragColor=vec4(finish(c,at3,far),1.);
   }`,
       })
@@ -259,11 +275,12 @@
    return mix(c*(.75+.25*w),hazeColor,f*.6*smoothstep(.7,1.2,w)+f*.2);
   }`
       const mat = layer({
-        uniforms: { ...u, ...M.air },
+        uniforms: { ...u, ...M.air, ...M.looks, ...lie() },
         vertexShader: `attribute float kind; varying float id; ${vary} void main(){ id=kind; at3=position; vec4 p=modelViewMatrix*vec4(position,1.); far=-p.z; gl_Position=projectionMatrix*p; }`,
         fragmentShader: `${vary} varying float id; ${ending} ${water}
   void main(){
    vec3 c=id<.5?mix(vec3(.561,.690,.506),vec3(.063,.239,.243),night):id<1.5?mix(vec3(.925,.863,.733),vec3(.188,.263,.349),night):waves(mix(vec3(.353,.655,.694),vec3(.027,.325,.416),night),at3);
+   if(real>.5&&ready>.5&&id<1.5){ SX=dFdx(at3.xz); SY=dFdy(at3.xz); away=far; c=id<.5?surface(at3,2.,4.):surface(at3,1.,3.2); gl_FragColor=vec4(air(c,at3,far),1.); return; }
    gl_FragColor=vec4(finish(c,at3,far),1.);
   }`,
       })
@@ -279,7 +296,7 @@
       blue.fragmentShader = blue.fragmentShader.replace('void main(){', water + 'void main(){').replace('finish(c,at3,far)', 'finish(waves(c,at3),at3,far)')
       const S = [['A', 4], ['B', 4]]
       for (const g of pieces(river, S)) this.add(g, blue, 2, this.drawn)
-      const path = strips('#ede3cb', '#28374a', [0, 0])
+      const path = strips('#ede3cb', '#28374a', [0, 0], { lay: 1, size: 2.4 })
       for (const g of pieces(walks, S)) this.add(g, path, 3, this.drawn)
     }
     roads(graph) {
@@ -289,9 +306,9 @@
           list.push([...r.path.slice(i - 2, i + 2), r.width / 2, r.rank < 4 ? 1 : 0, (i === 2 && r.cut?.[0] ? 1 : 0) + (i === r.path.length - 2 && r.cut?.[1] ? 2 : 0), 0])
       const geo = pieces(list, [['A', 4], ['B', 4]])
       const mats = [
-        strips('#bdbab4', '#465366', [0.8, 2]),
-        strips('#e1ded5', '#83909f', [0.275, 0.275]),
-        strips('#757983', '#202c40', [0, 0], { day: '#636973', dark: '#222e41' }),
+        strips('#bdbab4', '#465366', [0.8, 2], { lay: 1, size: 3.2 }),
+        strips('#e1ded5', '#83909f', [0.275, 0.275], { lay: 5, size: 2.2 }),
+        strips('#757983', '#202c40', [0, 0], { day: '#636973', dark: '#222e41', lay: 0, size: 3 }),
       ]
       this.asphalt = mats[2].uniforms.show
       mats.forEach((m, i) => {
@@ -371,7 +388,7 @@
         }
       }
       const mat = layer({
-        uniforms: { ...u, ...M.air, show: this.asphalt },
+        uniforms: { ...u, ...M.air, ...M.looks, ...lie(), show: this.asphalt },
         vertexShader: `
   attribute vec4 A; attribute vec4 B; attribute vec4 C; ${vary} varying vec4 b; varying vec4 k; varying vec2 q;
   void main(){
@@ -395,12 +412,14 @@
     a*=seen;
     float m=abs(abs((fract(s/b.w)-.5)*b.w)-.74); float worn=.07*(1.-smoothstep(.12,.30,m))*seen*step(abs(q.y),b.x-.4);
     if(a<worn){ c=vec3(.03,.05,.09); a=worn; }
-   }else if(k.x<1.5){ c=mix(mix(vec3(.459,.475,.514),vec3(.388,.412,.451),k.z),mix(vec3(.125,.173,.251),vec3(.133,.180,.255),k.z),night); a=show; }
+   }else if(k.x<1.5){ c=mix(mix(vec3(.459,.475,.514),vec3(.388,.412,.451),k.z),mix(vec3(.125,.173,.251),vec3(.133,.180,.255),k.z),night); a=show; if(real>.5&&ready>.5){ SX=dFdx(at3.xz); SY=dFdy(at3.xz); away=far; gl_FragColor=vec4(finish(surface(at3,0.,3.),at3,far),a); return; } }
    else if(k.x<2.5){ float f=fract((q.y+b.x-.09)/.91)*.91; a=mix(clamp((.23-abs(f-.23))/px+.5,0.,1.),.5,smoothstep(.3,.7,px)); a*=1.-smoothstep(1.2,3.,max(px,py)); }
    else if(k.x<3.5)a=seen;
    else { float x=q.x, y=abs(q.y), head=.61*(3.9-x)/1.73, tail=.61*(2.6-x)/.43;
     a=max(x<3.?step(y,.115):0.,x>2.17?step(y,head)*step(tail,y):0.)*seen; }
    if(a<.004)discard;
+   // Traffic has worn the paint
+   if(real>.5&&ready>.5&&a>.1)a*=.52+.48*smoothstep(.30,.50,texture(floorC,vec3(at3.xz/3.,0.)).r+.12*texture2D(grain,at3.xz*.05).r);
    gl_FragColor=vec4(finish(c,at3,far),a);
   }`,
       })

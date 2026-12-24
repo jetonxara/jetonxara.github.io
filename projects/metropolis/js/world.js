@@ -12,9 +12,10 @@
     beams: { value: 0 },
     sunDir: { value: v3(-0.5, 0.7, -0.5) },
     glow: { value: v3(1, 1, 1) },
+    limit: { value: new T.Vector2(1e6, 1e6) }, // where the data ends
   }
   M.airCode = `
-  uniform float haze,beams; uniform vec3 hazeColor,beamAt,beamDir,sunDir,glow;
+  uniform float haze,beams; uniform vec2 limit; uniform vec3 hazeColor,beamAt,beamDir,sunDir,glow;
   // Two headlights: bright close by, longer in the middle, cut off above
   vec3 headlights(vec3 p){
    if(beams<.5)return vec3(0.);
@@ -25,67 +26,10 @@
   }
   vec3 air(vec3 c,vec3 p,float far){
    vec3 beam=headlights(p); c+=c*beam*3.4+beam*.07;
-   float h=1.-exp(-haze*haze*far*far); return mix(c,hazeColor,clamp(h,0.,1.));
-  }`
-  // Facades. Every house gets its own colour, windows, balconies and, along the street, shops
-  M.facadeCode = `
-  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.545);}
-  vec3 paint(float s){
-   float k=floor(s*11.);
-   if(k<1.)return vec3(.93,.87,.74); if(k<2.)return vec3(.87,.71,.52); if(k<3.)return vec3(.80,.55,.42);
-   if(k<4.)return vec3(.91,.80,.55); if(k<5.)return vec3(.76,.79,.72); if(k<6.)return vec3(.90,.88,.84);
-   if(k<7.)return vec3(.70,.76,.80); if(k<8.)return vec3(.86,.74,.68); if(k<9.)return vec3(.95,.93,.88);
-   if(k<10.)return vec3(.78,.70,.60); return vec3(.88,.84,.76);
-  }
-  vec3 facade(){
-   float l=face.x,s=floor(face.y*571.+.5)/571.; vec3 base=paint(s);
-   vec3 amb=mix(vec3(1.),vec3(.17,.215,.32),night);
-   if(face.z>.5){
-    // Low houses mostly have tiled roofs. With the satellite style the roof comes from the photo
-    vec3 roof=at3.y<11.5&&s>.3?mix(vec3(.70,.40,.28),vec3(.78,.52,.38),fract(s*23.))*(.93+.07*step(.5,fract((at3.x+at3.z)*.8))):base*vec3(.86,.84,.82)*(.94+.06*hash(floor(at3.xz*.5)));
-    if(sat>.5)roof=photo(at3.xz);
-    return roof*amb;
-   }
-   float light=mix(.60+.44*l,.82+.2*l,night);
-   vec3 c=base*light; float soft=1.-smoothstep(.55,2.4,fwidth(wall.x)+fwidth(wall.y));
-   float floorY=wall.y-4.1, wide=mix(2.7,3.7,hash(vec2(s,1.)));
-   vec2 cell=vec2(floor(wall.x/wide),floor(floorY/3.15)), f=vec2(fract(wall.x/wide),fract(floorY/3.15));
-   float r=hash(cell+s*91.), column=hash(vec2(cell.x,s*37.));
-   vec3 warm=mix(vec3(1.,.74,.42),vec3(.92,.88,.76),hash(cell.yx+s)), sky=mix(hazeColor*.95,hazeColor*.55,.5+.5*sin(cell.x*3.+cell.y));
-   vec3 lit=vec3(0.);
-   if(wall.y>4.1){
-    float px=fwidth(wall.x)+fwidth(wall.y), fine=1.-smoothstep(.035,.13,px); float balcony=step(.52,column)*step(.18,s);
-    float x0=mix(.27,.12,balcony), x1=1.-x0, y0=mix(.30,.04,balcony), y1=.80;
-    float in1=step(x0,f.x)*step(f.x,x1)*step(y0,f.y)*step(f.y,y1);
-    vec2 e=vec2(.035,.028);
-    float in2=step(x0+e.x,f.x)*step(f.x,x1-e.x)*step(y0+e.y,f.y)*step(f.y,y1-e.y)*step(.018,abs(f.x-.5));
-    vec3 glass=mix(sky*mix(.42,.7,f.y),vec3(.07,.10,.14),night*.8);
-    float curtain=step(.55,r)*step(f.x,mix(.42,.6,fract(r*7.)));
-    glass=mix(glass,mix(vec3(.80,.77,.70),vec3(.16,.17,.2),night),curtain*.75*(1.-night*.5));
-    float on=step(.66,r)*night; lit=warm*on*in2*(.62+.38*f.y)*(1.-curtain*.35);
-    c=mix(c,vec3(.93,.92,.89)*light,in1*soft); c=mix(c,glass,in2*soft);
-    // the slab of each floor, and a railing with a shadow under it
-    c*=1.-.16*step(f.y,.035)*soft;
-    float rail=balcony*step(.02,f.y)*step(f.y,.36)*step(.03,f.x)*step(f.x,.97);
-    float bars=mix(step(.42,fract(f.x*wide*7.)),step(.3,s),step(.6,s));
-    c=mix(c,mix(vec3(.22,.24,.27),base*.82,step(.45,fract(s*17.)))*light,rail*mix(1.,mix(.5,bars,fine),step(fract(s*17.),.45))*soft); lit*=1.-rail*.72;
-    c*=1.-balcony*.28*step(.80,f.y)*soft;
-   }else{
-    // the ground floor
-    float shop=step(.38,hash(vec2(floor(wall.x/6.2),s*53.))), g=fract(wall.x/6.2), k=hash(vec2(floor(wall.x/6.2),s*19.));
-    vec3 sign=.5+.42*cos(6.28*(k+vec3(0.,.33,.67)));
-    float pane=step(.06,g)*step(g,.94)*step(.35,wall.y)*step(wall.y,2.85)*step(.012,abs(g-.38))*step(.012,abs(g-.62));
-    float board=step(.04,g)*step(g,.96)*step(3.,wall.y)*step(wall.y,3.65);
-    float px=fwidth(wall.x)+fwidth(wall.y), fine=1.-smoothstep(.1,.35,px); vec3 inside=mix(sky*.42,vec3(.1,.12,.15),night);
-    vec3 stock=mix(vec3(.35,.3,.26),sign,.35)*mix(.6,step(.4,hash(floor(vec2(wall.x*2.2,wall.y*2.6))+k)),fine)*step(wall.y,2.1);
-    c=mix(c,mix(inside,stock*(1.-night*.75),.45),pane*shop*soft); c=mix(c,sign*light*.8,board*shop*soft);
-    float open=step(.35,k)*night*shop; lit=(vec3(1.,.86,.62)*(.55+.4*stock)*pane+sign*board*.95)*open;
-    float door=(1.-shop)*step(.42,g)*step(g,.58)*step(wall.y,2.4); c=mix(c,vec3(.24,.19,.16),door*soft);
-    c*=1.-.1*step(4.02,wall.y);
-   }
-   c*=.80+.20*smoothstep(0.,2.6,wall.y);
-   c=c*amb+c*vec3(1.,.70,.38)*night*.34*exp(-wall.y*.17);
-   return mix(c,lit,clamp(max(lit.r,lit.g)*1.2,0.,1.)*mix(.45,1.,soft));
+   float h=1.-exp(-haze*haze*far*far);
+   // The city ends in mist
+   if(haze>0.){ vec2 q=limit-abs(p.xz); float m=1.-smoothstep(-40.,520.,min(q.x,q.y)); h=max(h,m*(1.-exp(-far*.011))); }
+   return mix(c,hazeColor,clamp(h,0.,1.));
   }`
   // --- Shapes ---
   // Several geometries become one, each with its own colour
@@ -115,6 +59,7 @@
     g.setAttribute('color', new T.Float32BufferAttribute(col, 3))
     return g
   }
+  M.merge = merge
   // A side view, pulled to the width of the car, with rounded edges
   function pull(points, width, bevel, arches = []) {
     const s = new T.Shape()
@@ -177,6 +122,7 @@
   }
 
   // --- The street view itself ---
+  M.walkTime = { value: 0 }
   class World {
     constructor(view) {
       this.view = view
@@ -186,7 +132,11 @@
       view.scene.add(this.group)
       this.makeSky()
       this.makeCars()
+      this.fronts = new M.Fronts(view, this.group)
       this.makeGlow()
+      this.fleet = new M.Fleet(this)
+      this.mine = new M.MyCar(this)
+      this.group.add(this.mine.group)
     }
     makeSky() {
       const mat = new T.ShaderMaterial({
@@ -233,7 +183,17 @@
         street = new T.Mesh(new T.CircleGeometry(900, 24).rotateX(-Math.PI / 2).translate(0, -30, 0), new T.MeshBasicMaterial({ color: '#4a4e55' }))
       copy.renderOrder = -1
       scene.add(copy, street)
-      this.mirror = { scene, street, make: new T.PMREMGenerator(this.view.renderer) }
+      // Dark shapes of houses near the horizon make the reflections believable
+      const row = new T.MeshBasicMaterial({ color: '#6d6a66' })
+      for (let i = 0; i < 26; i++) {
+        const a = (i / 26) * Math.PI * 2 + Math.sin(i * 7) * 0.08,
+          h = 60 + 70 * Math.abs(Math.sin(i * 5.3)),
+          b = new T.Mesh(new T.BoxGeometry(60, h, 75), row)
+        b.position.set(Math.cos(a) * 420, h / 2 - 34, Math.sin(a) * 420)
+        b.lookAt(0, b.position.y, 0)
+        scene.add(b)
+      }
+      this.mirror = { scene, street, row, make: new T.PMREMGenerator(this.view.renderer) }
     }
     // Where the sun stands decides the colours of everything
     light(now = false) {
@@ -271,6 +231,7 @@
       if (key === this.lit && !now) return
       this.lit = key
       this.mirror.street.material.color.set(view.night ? '#0d1320' : '#565a60')
+      this.mirror.row.color.set(view.night ? '#1b2231' : '#8f867b')
       this.mirror.map?.dispose()
       this.mirror.map = this.mirror.make.fromScene(this.mirror.scene, 0, 1, 3000)
       for (const m of this.paints) m.envMap = this.mirror.map.texture
@@ -327,44 +288,36 @@
       this.shade.renderOrder = 34
       this.group.add(this.shade)
       // People: a body and a head
-      this.folk = many(
-        merge([
-          [new T.CapsuleGeometry(0.2, 0.55, 3, 8).translate(0, 1.13, 0), '#ffffff'],
-          [new T.SphereGeometry(0.135, 8, 6).translate(0, 1.72, 0), '#d9ab8c'],
-          [box(0.15, 0.78, 0.13, 0.0, 0.4, 0.09), '#2b3442'],
-          [box(0.15, 0.78, 0.13, 0.0, 0.4, -0.09), '#2b3442'],
-        ]),
-        new T.MeshLambertMaterial({ vertexColors: true }),
-        160,
-      )
-      // The person's own car, with wheels that turn
-      const mine = (this.mine = new T.Group())
-      const k = KINDS.sedan
-      this.body = new T.Group()
-      this.body.add(new T.Mesh(carShape(k, false), Object.assign(paint(), { color: new T.Color('#d3202f'), metalness: 0.45, roughness: 0.22 })))
-      this.frontLamp = new T.Mesh(lampShape(k.l, k.w, 0.64), new T.MeshBasicMaterial({ color: '#fff' }))
-      this.backLamp = new T.Mesh(lampShape(k.l, k.w, 0.79, -k.l / 2 - 0.02), new T.MeshBasicMaterial({ color: '#7a1010' }))
-      this.body.add(this.frontLamp, this.backLamp)
-      mine.add(this.body)
-      const tyre = merge([
-        [new T.CylinderGeometry(0.335, 0.335, 0.23, 24).rotateX(Math.PI / 2), '#15171a'],
-        [new T.CylinderGeometry(0.21, 0.21, 0.25, 18).rotateX(Math.PI / 2), '#8f969d'],
-        ...[0, 1, 2, 3, 4].map((i) => [box(0.05, 0.18, 0.262, 0, 0.1, 0).rotateZ((i * 2 * Math.PI) / 5), '#d5dade']),
-      ])
-      this.wheels = [
-        [k.axle, -1],
-        [k.axle, 1],
-        [-k.axle, -1],
-        [-k.axle, 1],
-      ].map(([x, s]) => {
-        const turn = new T.Group(),
-          roll = new T.Mesh(tyre, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }))
-        turn.position.set(x, 0.335, s * (k.w / 2 - 0.12))
-        turn.add(roll)
-        mine.add(turn)
-        return { turn, roll, front: x > 0 }
-      })
-      this.group.add(mine)
+      const limb = (r0, r1, l, x, y, z) => new T.CylinderGeometry(r0, r1, l, 7).translate(x, y - l / 2, z)
+      const figure = [
+        [new T.CylinderGeometry(0.17, 0.135, 0.56, 10).scale(0.72, 1, 1.1).translate(0, 1.18, 0), '#ffffff', 0],
+        [new T.SphereGeometry(0.17, 10, 6, 0, 7, 0, 1.6).scale(0.72, 0.42, 1.1).translate(0, 1.455, 0), '#ffffff', 0],
+        [new T.CylinderGeometry(0.05, 0.055, 0.12, 8).translate(0, 1.55, 0), '#d2a183', 0],
+        [new T.SphereGeometry(0.105, 12, 9).scale(0.95, 1.18, 0.88).translate(0, 1.69, 0), '#d9ab8c', 0],
+        [new T.SphereGeometry(0.114, 10, 6, 0, 7, 0, 1.75).scale(1, 1.12, 0.93).rotateZ(0.35).translate(-0.012, 1.71, 0), '#2a1e18', 0],
+        [new T.CylinderGeometry(0.135, 0.145, 0.16, 10).scale(0.75, 1, 1.05).translate(0, 0.9, 0), '#2b3442', 0],
+      ]
+      for (const k of [1, -1])
+        figure.push(
+          [limb(0.075, 0.05, 0.84, 0, 0.9, 0.075 * k), '#2b3442', k],
+          [new T.BoxGeometry(0.24, 0.07, 0.09).translate(0.05, 0.035, 0.075 * k), '#1b1c1f', k],
+          [limb(0.05, 0.04, 0.56, 0, 1.42, 0.215 * k), '#ffffff', -k],
+          [new T.SphereGeometry(0.043, 6, 5).translate(0, 0.83, 0.215 * k), '#d9ab8c', -k],
+        )
+      const human = merge(figure.map(([g, c]) => [g, c])),
+        swing = figure.flatMap(([g, , k]) => new Array(g.index ? g.index.count : g.attributes.position.count).fill(k))
+      human.setAttribute('swing', new T.Float32BufferAttribute(swing, 1))
+      const cloth = new T.MeshLambertMaterial({ vertexColors: true })
+      cloth.onBeforeCompile = (s) => {
+        s.uniforms.walk = M.walkTime
+        s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float swing; uniform float walk;').replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+   float hip=position.y>.95||abs(position.z)>.16?1.42:.9, step2=swing*.46*sin(walk*6.4+float(gl_InstanceID)*1.7); float arm=hip-position.y;
+   transformed.x+=arm*sin(step2); transformed.y+=arm*(1.-cos(step2));`,
+        )
+      }
+      this.folk = many(human, cloth, 160)
     }
     makeGlow() {
       const n = 5000,
@@ -393,7 +346,8 @@
         g.attributes.tint.setXYZW(i, r, gr, b, size)
       }
     }
-    begin() {
+    begin(dt = 0) {
+      this.fleet.begin(dt)
       this.count = 0
       this.shades = 0
       for (const k of Object.values(this.kinds)) k.body.count = k.front.count = k.back.count = 0
@@ -409,27 +363,30 @@
       if (this.shades < 900) this.shade.setMatrixAt(this.shades++, o.matrix)
       return o
     }
-    car(c, x, y, z, angle, tilt, signal) {
+    car(c, x, y, z, angle, tilt, blink = 0, far = 1e3) {
       const name = c.kind === 'bus' ? 'bus' : ['sedan', 'hatch', 'suv', 'hatch', 'sedan'][c.id % 5],
         k = this.kinds[name],
         i = k.body.count
       if (i >= k.body.instanceMatrix.count) return
-      const night = this.view.night
+      const night = this.view.night,
+        brake = !c.idle && (c.v < 0.7 || c.slow)
       const o = this.shadow(x, y, z, angle, k.l * 1.16, k.w * 1.5, tilt)
+      const fine = this.fleet.put(c, x, y, z, angle, tilt, far, brake, blink)
       o.scale.set(1, 1, 1)
       o.position.y = y + 0.14
       o.updateMatrix()
-      const col = (this.c ||= new T.Color())
-      const PAINT = ['#e9ebec', '#b9bec4', '#2a2f36', '#8c1f26', '#1f3f6e', '#d9d4c6', '#50565d', '#f4f4f2', '#17191d', '#6f7f8c', '#a33b2a', '#3a5a4a', '#c9a24a']
-      k.body.setMatrixAt(i, o.matrix)
-      k.body.setColorAt(i, col.set(name === 'bus' ? ['#2f7fc4', '#d8dcdf', '#3b9a5b'][c.id % 3] : PAINT[(c.id * 7) % PAINT.length]))
-      k.front.setMatrixAt(i, o.matrix)
-      k.front.setColorAt(i, col.set(night ? '#fff6dc' : '#dfe5e8'))
-      const brake = c.v < 0.7 || c.slow
-      k.back.setMatrixAt(i, o.matrix)
-      k.back.setColorAt(i, col.set(brake ? '#ff2a1c' : night ? '#b01812' : '#7d1a18'))
-      k.body.count = k.front.count = k.back.count = i + 1
-      if (night) {
+      if (!fine) {
+        const col = (this.c ||= new T.Color())
+        const PAINT = ['#e9ebec', '#b9bec4', '#2a2f36', '#8c1f26', '#1f3f6e', '#d9d4c6', '#50565d', '#f4f4f2', '#17191d', '#6f7f8c', '#a33b2a', '#3a5a4a', '#c9a24a']
+        k.body.setMatrixAt(i, o.matrix)
+        k.body.setColorAt(i, col.set(name === 'bus' ? ['#2f7fc4', '#d8dcdf', '#3b9a5b'][c.id % 3] : PAINT[(c.id * 7) % PAINT.length]))
+        k.front.setMatrixAt(i, o.matrix)
+        k.front.setColorAt(i, col.set(night ? '#fff6dc' : '#dfe5e8'))
+        k.back.setMatrixAt(i, o.matrix)
+        k.back.setColorAt(i, col.set(brake ? '#ff2a1c' : night ? '#b01812' : '#7d1a18'))
+        k.body.count = k.front.count = k.back.count = i + 1
+      }
+      if (night && !c.idle) {
         const cx = Math.cos(angle),
           cz = Math.sin(angle),
           f = k.l / 2
@@ -457,6 +414,7 @@
       this.folk.count = i + 1
     }
     commit() {
+      this.fleet.commit()
       for (const k of Object.values(this.kinds))
         for (const m of [k.body, k.front, k.back]) {
           m.instanceMatrix.needsUpdate = true
@@ -492,6 +450,7 @@
         return
       }
       M.air.haze.value = 0
+      M.looks.near.value = 0
       view.scene.fog.density = 0
       view.sunlight.position.set(-0.62, 1, -0.78)
       view.sunlight.color.set('#fff')

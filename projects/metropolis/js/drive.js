@@ -121,7 +121,7 @@
       this.low = x.createBiquadFilter()
       this.low.type = 'lowpass'
       this.low.connect(out)
-      this.tones = [1, 0.5, 1.503].map((k, i) => {
+      this.tones = [1, 0.5, 2.01].map((k, i) => {
         const o = x.createOscillator(),
           g = x.createGain()
         o.type = i === 1 ? 'triangle' : 'sawtooth'
@@ -143,19 +143,45 @@
       band.frequency.value = 520
       band.Q.value = 0.5
       src.connect(band).connect(this.air).connect(out)
+      // Tyres that slide
+      this.cry = x.createBiquadFilter()
+      this.cry.type = 'bandpass'
+      this.cry.Q.value = 9
+      this.squeal = x.createGain()
+      this.squeal.gain.value = 0
+      src.connect(this.cry).connect(this.squeal).connect(x.destination)
       src.start()
     }
-    set(speed, gas, slide, on) {
+    set(speed, gas, slide, on, m) {
       if (!this.ctx) return
       const t = this.ctx.currentTime,
-        kmh = speed * 3.6,
-        gear = [0, 22, 42, 68, 100].findLast((g) => kmh >= g),
-        next = { 0: 22, 22: 42, 42: 68, 68: 100, 100: 175 }[gear],
-        rpm = 0.24 + 0.76 * clamp((kmh - gear * 0.72) / (next - gear * 0.72), 0, 1)
-      for (const [o, k] of this.tones) o.frequency.setTargetAtTime(34 + rpm * 105 * k, t, 0.07)
-      this.low.frequency.setTargetAtTime(220 + rpm * 700 + gas * 700, t, 0.08)
-      this.air.gain.setTargetAtTime(Math.min(0.5, speed * 0.006 + slide * 0.35), t, 0.1)
-      this.out.gain.setTargetAtTime(on ? 0.16 + gas * 0.08 : 0, t, 0.12)
+        rpm = m.rpm / M.CAR.red,
+        load = m.shift || m.limit ? 0 : gas
+      // Six cylinders fire three times per turn
+      for (const [o, k] of this.tones) o.frequency.setTargetAtTime((m.rpm / 60) * 1.5 * k, t, 0.025)
+      this.low.frequency.setTargetAtTime(260 + rpm * 1500 + load * 1300, t, 0.05)
+      this.air.gain.setTargetAtTime(Math.min(0.5, speed * 0.007), t, 0.1)
+      this.squeal.gain.setTargetAtTime(this.wet ? slide * 0.05 : Math.max(0, slide - 0.15) * 0.34, t, 0.05)
+      this.cry.frequency.setTargetAtTime(760 + slide * 320 + speed * 6, t, 0.08)
+      this.out.gain.setTargetAtTime(on ? 0.1 + load * 0.1 + rpm * 0.05 : 0, t, 0.06)
+    }
+    // A horn from another car, short and further away
+    honkFrom() {
+      if (!this.ctx) return
+      const t = this.ctx.currentTime,
+        g = this.ctx.createGain(),
+        base = 300 + Math.random() * 130
+      g.gain.value = 0
+      for (const [s, l] of [[0, 0.16], [0.26, 0.34]]) (g.gain.setTargetAtTime(0.035, t + s, 0.01), g.gain.setTargetAtTime(0, t + s + l, 0.02))
+      g.connect(this.ctx.destination)
+      for (const k of [1, 1.26]) {
+        const o = this.ctx.createOscillator()
+        o.type = 'square'
+        o.frequency.value = base * k
+        o.connect(g)
+        o.start(t)
+        o.stop(t + 0.8)
+      }
     }
     horn(on) {
       if (!this.ctx) return
@@ -177,6 +203,8 @@
     }
   }
 
+  const walkTime = M.walkTime
+
   class Drive {
     constructor(view, hud) {
       this.view = view
@@ -187,6 +215,8 @@
       this.sound = new Sound()
       this.loud = true
       this.look = 0
+      this.motion = new M.Motion()
+      this.easy = this.saved() === 'easy'
       view.eye = new T.PerspectiveCamera(62, 1, 0.4, 3200)
       view.onResize = () => {
         view.eye.aspect = view.w / view.h
@@ -195,10 +225,25 @@
       }
       view.onResize()
     }
+    // Easy or realistic: the choice stays for the next visit where the browser allows it
+    saved(v) {
+      try {
+        if (v) localStorage.setItem('metropolis-driving', v)
+        return localStorage.getItem('metropolis-driving')
+      } catch {
+        return null
+      }
+    }
+    mode() {
+      this.easy = !this.easy
+      this.saved(this.easy ? 'easy' : 'real')
+      this.say(this.easy ? 'Easy driving' : 'Realistic driving: brake before the corner')
+    }
     start(sim) {
       const { view } = this
       this.world ||= new M.World(view)
       this.ground ||= new Ground(view)
+      view.street.solid = this.ground
       const g = view.graph,
         { x, z } = view.target
       // Begin in a lane of the nearest proper street
@@ -222,6 +267,7 @@
       this.world.wet = sim.weather < 1 ? (sim.weather < 0.6 ? 1 : 0.7) : 0
       this.world.show(true)
       view.street.furnish(this.x, this.z, 300, 400)
+      this.world.fronts.x = undefined
       this.cam = null
       this.pace = 14
       this.frames = 0
@@ -243,12 +289,14 @@
       this.angle = Math.atan2(e.dz, e.dx)
       this.vx = this.vz = this.steer = this.tilt = this.lean = this.spin = 0
       this.edge = e
-      this.gas = this.brake = 0
+      this.gas = this.brake = this.hand = 0
+      this.motion.reset()
+      this.world.mine.clear()
     }
     stop() {
       this.on = false
       this.sim.guest = null
-      this.sound.set(0, 0, 0, false)
+      this.sound.set(0, 0, 0, false, this.motion)
       this.sound.horn(false)
       this.world.show(false)
       const v = this.view
@@ -294,6 +342,14 @@
       }
       if (this.self) return this.pilot(dt)
       const v = this.speed
+      if (!this.easy) {
+        this.wetRoad = this.sim.weather < 1
+        this.motion.steering(this, steer, dt)
+        this.gas = gas
+        this.brake = brake
+        this.hand = hand
+        return
+      }
       // Full lock when slow, gentle when fast. The wheel needs a moment to turn
       const aim = clamp(steer, -1, 1) * (0.6 / (1 + (v * v) / 95))
       this.steer += clamp(aim - this.steer, -dt * (steer ? 1.7 : 2.6), dt * (steer ? 1.7 : 2.6))
@@ -304,13 +360,19 @@
     // --- The car drives itself: it keeps to its lane, the speed limit, the lights and the car in front ---
     pilot(dt) {
       if (!this.route || this.route.length - this.leg < 2) this.wander()
+      // Nowhere to go from here, for example at the end of the map
+      if (!this.route) {
+        this.self = false
+        return this.say('No road to follow from here')
+      }
       const r = this.route
       this.hand = 0
       const v = Math.max(0, this.forward),
         look = this.along(3.3 + v * 0.55)
       let aim = turnTo(Math.atan2(look.z - this.z, look.x - this.x) - this.angle)
       const far = Math.hypot(look.z - this.z, look.x - this.x)
-      const want = clamp(Math.atan2(2 * BASE * Math.sin(aim), far), -0.6, 0.6)
+      // The next point lies behind the car, as in a U-turn: full lock until it is in front again
+      const want = Math.abs(aim) > 1.35 ? Math.sign(aim) * 0.6 : clamp(Math.atan2(2 * BASE * Math.sin(aim), far), -0.6, 0.6)
       this.steer += clamp(want - this.steer, -dt * 2.4, dt * 2.4)
       // How far is it free ahead?
       let gap = Infinity,
@@ -321,22 +383,31 @@
         const soon = s / Math.max(v, 3.2)
         for (const o of others) {
           // Someone who is about to cross my way counts as well, unless we have both been waiting for a while
-          const cross = Math.abs(Math.sin(o.angle - this.angle)) > 0.42 && o.c.v > 1.2 && soon < 2.6 && !(this.wait > 5)
+          const cross = Math.abs(Math.sin(o.angle - this.angle)) > 0.42 && o.c.v > 0.8 && soon < 3 && !(this.wait > 9)
           if (cross && Math.abs(o.y - this.y) < 2.5) {
             const x = o.x + Math.cos(o.angle) * o.c.v * soon,
               z = o.z + Math.sin(o.angle) * o.c.v * soon
-            if (Math.hypot(x - p.x, z - p.z) < 2.9) gap = Math.min(gap, s - 5.5)
+            if (Math.hypot(x - p.x, z - p.z) < (o.c.kind === 'bus' ? 4.6 : 3.3)) gap = Math.min(gap, s - 5.5)
           }
           if (Math.abs(o.y - this.y) < 2.5 && Math.hypot(o.x - p.x, o.z - p.z) < (o.c.kind === 'bus' ? 3.4 : 1.9)) gap = Math.min(gap, s - (o.c.kind === 'bus' ? 3 : 1.5) - 4.2)
         }
         if (p.stop) gap = Math.min(gap, s - 3.6)
       }
+      // And whatever is right in front of the bumper, also when the lane bends away from it
+      if (v > 0.4)
+        for (const o of others) {
+          const dx = o.x - this.x,
+            dz = o.z - this.z,
+            on = dx * Math.cos(this.angle) + dz * Math.sin(this.angle),
+            off = Math.abs(dz * Math.cos(this.angle) - dx * Math.sin(this.angle))
+          if (Math.abs(o.y - this.y) < 2.5 && on > 1.5 && on < 4.6 + v * 0.7 && off < (Math.abs(Math.sin(o.angle - this.angle)) > 0.5 ? 2.9 : 1.75)) gap = Math.min(gap, Math.max(0, on - 4.6))
+        }
       let e = r[this.leg],
         ahead = e.length - this.done
       for (let i = this.leg + 1; i < r.length && ahead < 70; i++) {
         const t = r[i],
           dot = e.dx * t.dx + e.dz * t.dz,
-          max = Math.min(t.road.speed * this.sim.weather, dot < 0.3 ? 3.6 : dot < 0.7 ? 4.8 : dot < 0.9 ? 8 : Infinity)
+          max = Math.min(t.road.speed * this.sim.weather, dot < -0.3 ? 2.4 : dot < 0.3 ? 3.4 : dot < 0.7 ? 4.8 : dot < 0.9 ? 8 : Infinity)
         cap = Math.min(cap, Math.sqrt(max * max + 4.4 * Math.max(0, ahead - 3)))
         ahead += t.length
         e = t
@@ -488,7 +559,7 @@
       if (say) this.say('Back on the road')
     }
     // --- Movement ---
-    move(dt) {
+    arcade(dt) {
       const cx = Math.cos(this.angle),
         cz = Math.sin(this.angle)
       let f = this.vx * cx + this.vz * cz, // forwards
@@ -514,6 +585,21 @@
       this.pull = push
       this.vx = cx * f - cz * s
       this.vz = cz * f + cx * s
+      // The gears and the springs follow along
+      const m = this.motion
+      m.gear = f < -0.3 ? -1 : Math.max(1, m.gear)
+      m.engine(f, this.gas, dt)
+      m.ax = push
+      m.ay = this.spin * f
+      m.front = m.rear = 0
+      m.locked = m.spinning = false
+    }
+    move(dt) {
+      if (this.easy || this.self) this.arcade(dt)
+      else {
+        for (let i = 0; i < 3; i++) this.motion.step(this, dt / 3)
+        this.slide = Math.max(this.motion.rear, this.motion.front)
+      }
       let x = this.x + this.vx * dt,
         z = this.z + this.vz * dt
       const ax = Math.cos(this.angle),
@@ -528,6 +614,7 @@
         if (into < 0) {
           this.vx -= p.x * into * 1.25
           this.vz -= p.z * into * 1.25
+          this.spin += clamp((p.z * ax - p.x * az) * k * -into * 0.16, -1.6, 1.6)
           this.hit(-into, 'house')
         }
       }
@@ -557,8 +644,16 @@
         this.slope = bad ? 0 : Math.atan2(a - b, 2.6)
       }
       const B = this.view.data.bounds
-      this.x = clamp(this.x, -B[0] + 20, B[0] - 20)
-      this.z = clamp(this.z, -B[1] + 20, B[1] - 20)
+      // The mist at the end of the map: the car rolls out and stops
+      const ex = B[0] - 70,
+        ez = B[1] - 70
+      if (Math.abs(this.x) > ex || Math.abs(this.z) > ez) {
+        this.x = clamp(this.x, -ex, ex)
+        this.z = clamp(this.z, -ez, ez)
+        this.vx *= 1 - Math.min(1, dt * 3)
+        this.vz *= 1 - Math.min(1, dt * 3)
+        if (!(performance.now() < this.until)) this.say('The mapped city ends here. Turn around')
+      }
       this.y += (this.level - this.y) * Math.min(1, dt * 14)
       this.tilt += ((this.slope || 0) - this.tilt) * Math.min(1, dt * 9)
       // Other cars
@@ -594,7 +689,7 @@
       } catch {}
     }
     // --- One picture ---
-    frame(now, dt, alpha, running) {
+    frame(now, dt, alpha, running, hidden = false) {
       const { view, world, sim } = this
       dt = Math.min(dt, 0.05)
       // Cars around the person
@@ -612,6 +707,14 @@
         drawn.push(o)
         if (far < 62) near.push(o)
       }
+      // Cars that stand at the kerb
+      for (const p of view.street.parked) {
+        const far = Math.max(Math.abs(p.x - this.x), Math.abs(p.z - this.z))
+        if (far > 170) continue
+        const o = { c: p.c, x: p.x, z: p.z, y: 0, angle: p.angle }
+        drawn.push(o)
+        if (far < 14) near.push(o)
+      }
       if (running) {
         this.input(dt)
         for (let left = dt; left > 0.0001; left -= 0.0125) this.move(Math.min(left, 0.0125))
@@ -624,7 +727,7 @@
           this.rescue()
         }
       }
-      sim.guest = { x: this.x, z: this.z, y: this.level }
+      sim.guest = { x: this.x, z: this.z, y: this.level, v: this.speed }
       if (this.frames % 2) view.street.furnish(this.x, this.z, 300, 2)
       if (Math.floor(now / 1000) !== this.sec) {
         this.sec = Math.floor(now / 1000)
@@ -633,46 +736,38 @@
       }
       const cx = Math.cos(this.angle),
         cz = Math.sin(this.angle)
-      // The car
-      const m = world.mine
-      m.position.set(this.x, this.y + 0.14, this.z)
-      m.rotation.set(0, 0, 0)
-      m.rotateY(-this.angle)
-      m.rotateZ(this.tilt)
-      this.lean += (clamp(this.spin * this.forward * 0.0065, -0.055, 0.055) - this.lean) * Math.min(1, dt * 7)
-      this.dip = (this.dip || 0) + (clamp((this.pull || 0) * 0.0042, -0.035, 0.022) - (this.dip || 0)) * Math.min(1, dt * 6)
-      world.body.rotation.set(this.lean, 0, this.dip)
-      this.rolled = (this.rolled || 0) + (this.forward * dt) / 0.335
-      for (const w of world.wheels) {
-        w.turn.rotation.y = w.front ? -this.steer : 0
-        w.roll.rotation.z = -this.rolled
-      }
-      const braking = this.brake > 0.05 && this.forward > -0.2
-      world.backLamp.material.color.set(braking ? '#ff2a1c' : view.night ? '#a81612' : '#7a1510')
-      world.frontLamp.material.color.set(view.night ? '#fffaf0' : '#e6ecef')
-      // Bonnet view: the car itself would be in the way
-      m.visible = this.camera !== 'driver'
+      // The car on its springs, with small bumps from the road
+      const v = this.speed,
+        rough = this.offroad ? 0.035 : 0.006
+      this.motion.springs(dt, running && v > 1 ? (Math.random() - 0.5) * rough * Math.min(8, v) : 0)
+      const braking = world.mine.pose(this, dt, now)
       M.air.beams.value = view.night || this.level < -3 ? 1 : 0
       M.air.beamAt.value.set(this.x + cx * 1.9, this.y + 0.6, this.z + cz * 1.9)
       M.air.beamDir.value.set(cx * Math.cos(this.tilt), Math.sin(this.tilt) - 0.012, cz * Math.cos(this.tilt)).normalize()
       this.eye(now, dt, cx, cz)
       // Everything that moves
-      world.begin()
-      world.shadow(this.x, this.y, this.z, this.angle, 5.2, 2.7, this.tilt)
+      world.begin(running ? dt : 0)
+      world.shadow(this.x - cx * 0.1, this.y, this.z - cz * 0.1, this.angle, 5.1, 3.0, this.tilt)
       for (const o of drawn) {
-        const e = o.c.e
-        world.car(o.c, o.x, o.y, o.z, o.angle, e.high ? Math.atan2(e.to.y - e.from.y, e.length) : 0)
+        const e = o.c.e || this.edge
+        world.car(o.c, o.x, o.y, o.z, o.angle, !o.c.idle && e.high ? Math.atan2(e.to.y - e.from.y, e.length) : 0, !o.c.idle && now % 760 < 400 ? M.blinker(o.c) : 0, Math.hypot(o.x - view.eye.position.x, o.z - view.eye.position.z))
       }
       if (view.night) {
         for (const [a, b] of view.street.posts) world.shine(a, 5.8, b, 1, 0.74, 0.4, 5.2)
-        if (braking) for (const s of [-1, 1]) world.shine(this.x - cx * 2.3 - cz * s * 0.65, this.y + 0.95, this.z - cz * 2.3 + cx * s * 0.65, 0.9, 0.05, 0.03, 1.7)
+        if (braking) for (const s of [-1, 1]) world.shine(this.x - cx * 1.7 - cz * s * 0.6, this.y + 1.1, this.z - cz * 1.7 + cx * s * 0.6, 0.9, 0.05, 0.03, 1.7)
       }
       for (const [a, b, e] of view.street.signs) {
         const p = sim.signal(e.to.junction),
           c = p.phase !== e.axis || p.state === 'clear' ? 0 : p.state === 'amber' ? 1 : 2
         world.shine(a, 3.98 - c * 0.49, b, ...[[1, 0.16, 0.12], [1, 0.68, 0.1], [0.12, 1, 0.55]][c], view.night ? 3 : 1.6)
       }
+      // Someone behind you loses patience
+      if (running && this.loud && now > (this.beep || 0) && near.some((o) => o.c.ahead < 11 && o.c.stuck > 3 && o.c.id % 3)) {
+        this.beep = now + 5000 + Math.random() * 7000
+        this.sound.honkFrom()
+      }
       this.people(now)
+      world.fronts.update(this.x, this.z)
       world.commit()
       view.street.lamps(sim, view.street.signs)
       view.street.parts.count = 0
@@ -681,6 +776,7 @@
       floor.real.value = 1
       floor.time.value = (now / 1000) % 3600
       floor.wet.value = world.wet
+      walkTime.value = (now / 1000) % 1000
       view.rain.update(world.wet, view.night, view.eye.position.x + cx * 8, view.eye.position.y, view.eye.position.z + cz * 8)
       view.rain.r.size.value = (view.h * view.renderer.getPixelRatio()) / (2 * Math.tan((view.eye.fov * Math.PI) / 360))
       if (view.look === 'photo') view.photo.update(this.x, this.z, 420, 0.16)
@@ -689,7 +785,11 @@
         for (const g of [view.city.group.children, view.shades.children])
           for (const m of g) {
             const s = m.geometry.boundingSphere
-            if (s) m.visible = Math.hypot(s.center.x - this.x, s.center.z - this.z) - s.radius < (g === view.shades.children ? 900 : 2300)
+            if (!s) continue
+            const far = Math.hypot(s.center.x - this.x, s.center.z - this.z)
+            m.visible = far - s.radius < (g === view.shades.children ? 700 : 1750)
+            // The nearest houses first: what they hide does not have to be worked out
+            if (g !== view.shades.children) m.renderOrder = far / 1e4 - 1
           }
       view.shades.visible = true
       view.city.group.visible = view.decks.visible = true
@@ -699,8 +799,8 @@
       for (const o of [...view.street.all, view.street.shade]) o.visible = true
       view.street.pools.visible = view.night
       if (this.route !== this.shown || this.leg !== this.shownLeg) this.line()
-      view.renderer.render(view.scene, view.eye)
-      this.sound.set(this.speed, this.gas, this.slide || 0, this.loud && running)
+      if (!hidden) view.renderer.render(view.scene, view.eye)
+      this.sound.set(this.speed, this.gas, this.slide || 0, this.loud && running, this.motion)
       this.hud(this, now)
       // Lower the resolution at once when this computer cannot keep up, and raise it slowly when it can
       const took = Math.min(120, now - (this.before || now))
@@ -719,15 +819,24 @@
       const jolt = this.shake * Math.sin(now * 0.07) * 0.16
       if (this.camera === 'driver') {
         const a = this.angle + this.look
-        eye.position.set(this.x + cx * 0.25, this.y + 1.36 + jolt, this.z + cz * 0.25)
-        eye.up.set(0, 1, 0)
-        eye.lookAt(eye.position.x + Math.cos(a) * 20, eye.position.y + Math.tan(this.tilt) * 20 - 1.1, eye.position.z + Math.sin(a) * 20)
+        // In the seat, in the middle of this car
+        const m = this.motion
+        eye.near = 0.08
+        eye.position.set(this.x + cx * 0.2, this.y + 1.115 + m.heave + jolt, this.z + cz * 0.2)
+        eye.lookAt(eye.position.x + Math.cos(a) * 20, eye.position.y + Math.tan(this.tilt + m.dive * 0.6) * 20 - 1.6, eye.position.z + Math.sin(a) * 20)
+        eye.rotateZ(-m.roll * 0.5)
+        eye.updateProjectionMatrix()
         this.cam = null
         return
       }
       const top = this.camera === 'high'
-      const back = top ? 17 : 6.1 + v * 0.055,
-        up = top ? 15 : 2.35 + v * 0.012
+      eye.near = 0.4
+      // Speed widens the view a little
+      const wide = (this.view.w < this.view.h ? 74 : 58) + Math.min(9, v * 0.2)
+      eye.fov += (wide - eye.fov) * Math.min(1, dt * 3)
+      eye.updateProjectionMatrix()
+      const back = top ? 17 : (this.view.w < this.view.h ? 7.2 : 5.5) + v * 0.045,
+        up = top ? 15 : 1.95 + v * 0.012
       this.cam ||= { a: this.angle, y: this.y, back }
       const c = this.cam
       c.a += turnTo(this.angle - c.a) * Math.min(1, dt * (top ? 2.4 : 4.6))
@@ -747,7 +856,7 @@
           }
         }
       eye.position.set(this.x - Math.cos(a) * d, c.y + up + jolt, this.z - Math.sin(a) * d)
-      eye.lookAt(this.x + Math.cos(a) * (top ? 6 : 4), this.y + (top ? 0 : 1.05) + Math.tan(this.tilt) * 4, this.z + Math.sin(a) * (top ? 6 : 4))
+      eye.lookAt(this.x + Math.cos(a) * (top ? 6 : 4), this.y + (top ? 0 : 0.95) + Math.tan(this.tilt) * 4, this.z + Math.sin(a) * (top ? 6 : 4))
     }
     // People on the mapped footways. They step aside for the car
     people(now) {
