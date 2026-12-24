@@ -1,6 +1,6 @@
 # Jeton Xara: portfolio
 
-My portfolio website and the concept projects in it. Everything is plain HTML, CSS and JavaScript, with no build step. Timon and Metropolis use three.js for their 3D view. The simulators, brain and training are written from zero.
+My portfolio website and the concept projects in it. Everything is plain HTML, CSS and JavaScript, and runs without a build step; only PlateCraft is bundled, with its source next to it. Timon and Metropolis use three.js for their 3D view. The simulators, brain and training are written from zero.
 
 **Live site:** https://jetonxara.github.io
 
@@ -8,6 +8,7 @@ My portfolio website and the concept projects in it. Everything is plain HTML, C
 |---|---|
 | [Porta](projects/porta) | A 16-bit computer built from 10,328 NAND gates, with its own operating system: windows, a code editor, a graphing calculator and a Fillo compiler that runs on the chip |
 | [Metropolis](projects/metropolis) | Tirana in 3D, in real time: 47,930 buildings, live weather and up to 3,000 simulated cars. Close a street and compare the traffic, or drive through the city yourself |
+| [PlateCraft](projects/platecraft) | A restaurant app where guests build any dish from the ingredients the restaurant adds. Guest, kitchen and restaurant work together live, and stock, sold-out items and supplier orders follow by themselves |
 | [Fillo](projects/fillo) | A programming language in Albanian that works like Python, with its own compiler, virtual machine, lessons and guide. A small neural network, trained from zero, writes Fillo code from questions in Albanian or English. Programs can be exported to Python |
 | [Timon](projects/timon) | A small neural network that teaches itself to drive in 3D. Finished 287 of 300 unseen tracks |
 | [Fije](projects/clothing-shop) | Online clothing shop with colours, sizes, cart and a demo checkout |
