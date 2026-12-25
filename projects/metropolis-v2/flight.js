@@ -38,7 +38,7 @@
       const T = this.paused ? 0 : dt, soft = (x) => x * (0.35 + 0.65 * Math.abs(x)) // small movements stay small
       // The hand moves first, then the wing, then the way. Three soft steps make it feel like weight
       this.in[0] += (turn - this.in[0]) * near(dt, 0.16); this.in[1] += (pull - this.in[1]) * near(dt, 0.2)
-      const far = MT.small ? Math.hypot(s.e, s.n) / 2700 : Math.max(Math.abs(s.e) / 6000, Math.abs(s.n) / 5200), home = wrap(Math.atan2(-s.n, -s.e) - s.a); this.edge = far > 1 && Math.abs(home) > 0.5
+      const far = Math.max(Math.abs(s.e) / 6000, Math.abs(s.n) / 5200), home = wrap(Math.atan2(-s.n, -s.e) - s.a); this.edge = far > 1 && Math.abs(home) > 0.5
       const bank = this.edge ? -clamp(home * 1.4, -1, 1) * 0.72 : soft(this.in[0]) * 0.86
       s.bank += (bank - s.bank) * near(T, Math.abs(bank) > Math.abs(s.bank) ? 0.42 : 0.62)
       // What lies ahead: a few points in front, one of them looked at in every picture

@@ -2,7 +2,7 @@
 ;(function () {
   'use strict'
   const MT = window.MT, $ = (id) => document.getElementById(id), { clamp, mix, R, toLocal, store, stamp } = MT, body = document.body
-  const inside = /claude/.test(location.hostname), pair = window.METROPOLIS?.compare !== false && !MT.small, web = /^https?:$/.test(location.protocol) && !inside // inside: a private preview page that cannot reach Google
+  const inside = /claude/.test(location.hostname), pair = window.METROPOLIS?.compare !== false, web = /^https?:$/.test(location.protocol) && !inside // inside: a private preview page that cannot reach Google
   let lang = (store.get('lang') || (/^(sq|al)/i.test(navigator.language) ? 'sq' : 'en')) === 'en' ? 1 : 0
   const tr = (a, b) => (lang ? b : a), small = () => innerWidth <= 860, num = (v) => String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, lang ? ',' : '\u00a0')
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e }
@@ -65,9 +65,7 @@
     return r
   }
   if (!pair) document.querySelector('#mode [data-mode=both]').remove()
-  if (MT.small) $('mode').hidden = true // Google's model is too heavy for a phone beside the miniature
   async function choose(m) {
-    if (MT.small && m !== 'toy') return
     if (m === 'both' && !pair) return
     if (!ready || opening) return
     if (m === mode) return
@@ -508,12 +506,8 @@
   }
 
   /* ------------------------------------------------ every picture */
-  // A phone draws at most 30 pictures a second, and 8 when nobody touches it and nothing glides. That keeps it cool
-  let awake = 0
-  if (MT.small) for (const k of ['pointerdown', 'pointermove', 'keydown']) addEventListener(k, () => (awake = performance.now()), { passive: true })
   function frame(at) {
     requestAnimationFrame(frame)
-    if (MT.small) { const moving = at - awake < 2500 || cam.move || cam.follow || flight.on || target || turnYear || wipe; toy.busy = moving; if (at - last < (moving ? 31 : 120)) return }
     if (document.hidden) { last = at; return }
     const raw = (at - last) / 1000 || 0.016, dt = Math.min(0.06, raw); last = at; frames++
     draw(dt)
@@ -525,9 +519,8 @@
   const gear = { bad: 0, good: 0, wait: 7 }
   function pace(raw) {
     const isReal = showsReal() && !warm, t = isReal ? real : toy, most = isReal ? real.most : 4
-    if (raw > 0.6 || frames < calmUntil || (isReal && real.waiting > 3)) { gear.good = 0; return }
-    if (MT.small && !cam.move && !flight.on && performance.now() - awake > 2000) return; const slow = MT.small ? 0.05 : 0.031
-    gear.bad = raw > slow ? gear.bad + raw : Math.max(0, gear.bad - raw * 0.6); gear.good = raw < (MT.small ? 0.036 : 0.0195) ? gear.good + raw : Math.max(0, gear.good - raw * 3)
+    if (raw > 0.4 || frames < calmUntil || (isReal && real.waiting > 3)) { gear.good = 0; return }
+    gear.bad = raw > 0.031 ? gear.bad + raw : Math.max(0, gear.bad - raw * 0.6); gear.good = raw < 0.0195 ? gear.good + raw : Math.max(0, gear.good - raw * 3)
     const to = gear.bad > 1.4 && t.ease < most ? t.ease + 1 : gear.good > gear.wait && t.ease > 0 ? t.ease - 1 : t.ease
     if (to === t.ease) return
     if (to > t.ease) gear.wait = Math.min(90, gear.wait * 1.8)
@@ -554,7 +547,7 @@
     }
     // What moves
     const n = cam.now, fast = target?.play, seen = n.d < 4200 && !fast, size = clamp(0.55 + n.d / 1050, 1, 2.4)
-    traffic.on = seen; traffic.update(dt, n, MT.small ? 170 : 820, size)
+    traffic.on = seen; traffic.update(dt, n, MT.small ? 340 : 820, size)
     const cars = traffic.list(size, dt), bus = seen ? buses.list(live ? MT.clock() : minutes, Math.min(size, 2)) : []
     if (!seen) buses.shown = []
     const toyOn = showsToy(), realOn = showsReal()
@@ -590,15 +583,12 @@
 
   /* ------------------------------------------------ opening */
   function fail(text) { clearInterval(MT.count); $('iText').textContent = text }
-  function stopped(text) { const v = el('div', 'halt'), b = button(tr('Hape më lehtë', 'Open a lighter version'), () => { store.set('light', 1); try { sessionStorage.removeItem('mt2.start') } catch {} location.reload() }); v.append(el('h2', '', 'Tirana'), el('p', '', text), b); body.append(v) }
   async function begin() {
     words()
-    if (MT.failed > 2) return stopped(tr('Ky telefon e mbylli faqen disa herë, sepse qyteti kërkon më shumë memorie se sa ka lirë. Mbyll aplikacionet e tjera dhe provo përsëri, ose hape në kompjuter.', 'This phone closed the page several times, because the city needs more memory than it has free. Close other apps and try again, or open it on a computer.'))
-    const total = window.STREETS?.km || 0, tell = () => { $('iText').textContent = MT.small ? tr('Po hapet Tirana…', 'Opening Tirana…') : tr(num(MT.cover?.km || 0) + ' nga ' + num(total) + ' km rrugë', num(MT.cover?.km || 0) + ' of ' + num(total) + ' km of streets') }
+    const total = window.STREETS?.km || 0, tell = () => { $('iText').textContent = tr(num(MT.cover?.km || 0) + ' nga ' + num(total) + ' km rrugë', num(MT.cover?.km || 0) + ' of ' + num(total) + ' km of streets') }
     tell(); MT.count = setInterval(tell, 60)
     try { toy = MT.toy = new MT.Toy($('city')) } catch { return fail(tr('Ky shfletues nuk e hap dot grafikën 3D. Provo Chrome, Edge ose Safari të përditësuar.', 'This browser cannot open 3D graphics. Try an up-to-date Chrome, Edge or Safari.')) }
-    // Never reload by itself: on a phone that would go round in circles
-    toy.onLost = () => { if (ready) stopped(tr('Grafika u ndal nga telefoni ose shfletuesi.', 'The phone or browser stopped the graphics.')); else fail(tr('Grafika u ndal gjatë hapjes.', 'The graphics stopped while opening.')) }
+    toy.onLost = () => location.reload()
     cam = MT.cam = new MT.Camera(toy, $('hand'))
     const got = {}, need = (k) => new Promise((ok) => (got[k] = ok)), town = need('town'), think = need('ready')
     try { await MT.open({ town: got.town, ready: got.ready, day: onDay, settled() {}, error: (e) => fail(e) }) } catch (e) { console.error(e); return fail(tr('Të dhënat e qytetit nuk u hapën. Rifresko faqen.', 'The city data did not open. Reload the page.')) }
@@ -630,7 +620,7 @@
     if (MT.cover) await MT.cover.leave(() => cam.now)
     body.classList.remove('closed'); $('veil').remove()
     if (code && (code.plan.shut.length || code.plan.wide.length || code.plan.links.length || code.plan.towers.length)) { edit.plan = code.plan; apply(); go('change') } else welcome()
-    press(); if (!code) cam.orbit = 1.2; MT.alive?.()
+    press(); if (!code) cam.orbit = 1.2
   }
   // The strip of credits has its own place at the bottom. Everything else stands above it, however many lines it needs
   const strip = () => document.documentElement.style.setProperty('--foot', Math.ceil($('foot').getBoundingClientRect().height) + 'px')
