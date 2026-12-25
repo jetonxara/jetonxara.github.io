@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="sq"><head><meta charset="utf-8">
 <script>
-// Phone or computer? A computer opens the full city at once. A phone first gets phone.html with a button, and comes back here with
-// ?edition=phone. If the phone closed the city last time, it goes back to that page and never tries again by itself
+// Phone or computer? A computer opens the full city at once. A phone always gets phone.html, which has no
+// 3D graphics: the live city made an iPhone crash
 {const n=navigator,phone=/iPhone|iPad|Android/i.test(n.userAgent)||matchMedia('(pointer: coarse)').matches||/Mac/.test(n.platform)&&n.maxTouchPoints>1,q=location.search
 let closed=0;try{closed=+sessionStorage.getItem('mt2.start')||0}catch{}
-if(phone&&!/edition=computer/.test(q)&&(!/edition=phone/.test(q)||closed)){location.replace('phone.html'+(closed?'?closed':'')+location.hash);document.write('<!--')}} // the rest of this page is skipped
+if(phone){location.replace('phone.html'+(closed?'?closed':'')+location.hash);document.write('<!--')}} // the rest of this page is skipped
 </script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Metropolis V2.1: Tirana në duart e tua</title>
 <meta name="description" content="Tirana in 3D, as a miniature and for real. Close a street and watch the traffic find another way, build a tower, pull the sun, or fly a small red plane.">
