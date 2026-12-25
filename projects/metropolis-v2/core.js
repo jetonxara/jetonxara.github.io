@@ -22,13 +22,15 @@
   const stamp = (m) => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0') }
   Object.assign(MT, { clamp, mix, step, R, LAT, LON, KX, KZ, clock, today, zone, weekday, sunAt, sunTimes, sunVector, store, stamp, toLocal: (x, z) => [x * KX, -z * KZ], toCity: (e, n) => [e / KX, -n / KZ] })
   MT.touchy = matchMedia('(pointer: coarse)').matches
-  MT.small = innerWidth <= 860 || MT.touchy
+  // Phone or computer? The device counts, not the size of the window. Phones and tablets get the light edition
+  const asked = /[?&]edition=(phone|computer)/.exec(location.search)?.[1]
+  MT.small = asked ? asked === 'phone' : MT.touchy || /iPhone|iPad|Android/i.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)
   // A phone closes a page that needs too much memory, and then opens it again. So every start is noted here: if the last one did not
   // live for ten seconds, this one is lighter, and after three the page stops trying and says so
   const count = () => { try { return +sessionStorage.getItem('mt2.start') || 0 } catch { return 0 } }, note = (n) => { try { sessionStorage.setItem('mt2.start', n) } catch {} }
   MT.failed = MT.small ? count() : 0
-  if (MT.small) { note(MT.failed + 1); if (MT.failed) store.set('light', 1); MT.alive = () => setTimeout(() => note(0), 10000); addEventListener('pagehide', () => note(0)) } // a crash sends no pagehide, leaving does
-  MT.detail = !MT.small ? 2 : MT.failed || store.get('light') ? 0 : 1
+  if (MT.small) { note(MT.failed + 1); MT.alive = () => setTimeout(() => note(0), 10000); addEventListener('pagehide', () => note(0)) } // a crash sends no pagehide, leaving does
+  MT.detail = MT.small ? 0 : 2 // 0: the light edition for phones, the inner city only
   MT.calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 
   const bytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)), inflate = async (b64) => new Response(new Blob([bytes(b64)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()

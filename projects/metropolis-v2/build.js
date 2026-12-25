@@ -1,8 +1,9 @@
 // Turns the packed map into the lists the graphics card draws. Runs in a worker, so that the page stays smooth
-// detail: 2 a computer, 1 a phone, 0 a phone that ran out of memory before
+// detail: 2 everything, 1 without far balconies and cars, 0 a phone: only the city within 3.2 km, without the small things
 function buildTown(D, earcut, detail) {
   'use strict'
   if (detail === undefined) detail = 2
+  const RIM = detail ? 1e9 : 3200, inside = (e, n) => Math.hypot(e, n) < RIM
   const U = 0.2, dice = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s) }
   const hex = (s) => s.split(' ').map((h) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)))
   // Houses are light with red roofs. Blocks of flats wear the colours Tirana painted them in, a little faded by the sun
@@ -13,7 +14,7 @@ function buildTown(D, earcut, detail) {
   const walls = new DataView(new ArrayBuffer(all * 16)), tiles = []
   // Lists go straight into packed bytes. Millions of loose numbers would need ten times the memory, and phones close such a page
   const rows = (size, first) => ({ n: 0, v: new DataView(new ArrayBuffer(size * first)), next() { const o = this.n++ * size; if (o + size > this.v.byteLength) { const b = new Uint8Array(Math.ceil(this.n * 1.35) * size); b.set(new Uint8Array(this.v.buffer)); this.v = new DataView(b.buffer) } return o }, done() { return this.v.buffer.slice(0, this.n * size) } })
-  const roof = rows(16, 860000), boxes = rows(32, detail > 1 ? 112000 : 60000), rims = rows(20, detail ? 104000 : 1), balc = rows(16, detail > 1 ? 470000 : detail ? 150000 : 1)
+  const roof = rows(16, detail ? 860000 : 330000), boxes = rows(32, detail > 1 ? 112000 : detail ? 60000 : 16000), rims = rows(20, detail ? 104000 : 1), balc = rows(16, detail > 1 ? 470000 : detail ? 150000 : 1)
   // Which windows of a wall have a balcony. The same rule stands in the wall shader
   const bays = (l) => Math.max(1, Math.floor(l / 3.3 + 0.001)), hasBalcony = (i, n, p) => (p === 1 ? true : p === 2 ? i % 2 === 0 : p === 3 ? i % 2 === 1 : p === 4 ? i === 0 || i === n - 1 : p === 5 ? i > 0 && i < n - 1 : p === 6 ? i % 3 !== 0 : p === 7 ? i % 3 === 1 : false)
   let w = 0
@@ -24,6 +25,7 @@ function buildTown(D, earcut, detail) {
   const box = (...b) => { const o = boxes.next(); for (let q = 0; q < 7; q++) boxes.v.setFloat32(o + q * 4, b[q], true); boxes.v.setFloat32(o + 28, b[7] + b[8] * 16777216, true) }
   for (let i = 0; i < N; i++) {
     const s = start[i], k = start[i + 1] - s, h = D.bldH[i], H = h / 10, kind = D.bldK[i] & 3, shop = D.bldK[i] & 4, seed = (i * 40503) & 0xffff, r = dice(i, 1), r2 = dice(i, 2)
+    if (!inside(X[s] * U, Y[s] * U)) continue
     const t = tileOf(i)
     if (t !== last) { last = t; tile = { w, r: roof.n, b: boxes.n, m: rims.n, c: balc.n, e0: 1e9, e1: -1e9, n0: 1e9, n1: -1e9, h: 0 }; tiles.push(tile) }
     let area = 0, e0 = 1e9, e1 = -1e9, n0 = 1e9, n1 = -1e9
@@ -101,8 +103,9 @@ function buildTown(D, earcut, detail) {
   { let at = 0; for (let i = 0; i < D.roadN.length; i++) { first[i] = at; at += D.roadN[i] } }
   order.sort((a, b) => D.roadK[b] - D.roadK[a])
   for (const i of order) {
-    let e = 0, n = 0, way = 0, len = 0
+    let e = 0, n = 0, way = 0, len = 0; if (!detail && !(D.roadK[i] < 5)) continue
     const p = []; for (let j = 0; j < D.roadN[i]; j++) { const a = first[i] + j; e += D.roadXY[a]; n += D.roadXY[rp + a]; p.push([e * U, n * U]); if (j) len += Math.hypot(p[j][0] - p[j - 1][0], p[j][1] - p[j - 1][1]) }
+    if (!p.some((q) => inside(q[0], q[1]))) continue
     for (let j = 1; j < p.length; j++) { seg.push(p[j - 1][0], p[j - 1][1], p[j][0], p[j][1], D.roadW[i] / 10, D.roadK[i] + (D.roadF[i] & 1) * 8 + (D.roadF[i] & 2) * 8 + (D.roadF[i] & 4) * 8, way, len); way += Math.hypot(p[j][0] - p[j - 1][0], p[j][1] - p[j - 1][1]) }
   }
   /* ---- parked cars: two small blocks each, beside the smaller streets, never on a road or in a house. Invented, not counted ---- */
@@ -129,9 +132,9 @@ function buildTown(D, earcut, detail) {
   const order2 = []; for (const want of [0, 2, 1]) for (let i = 0; i < ground.length; i += 9) if (ground[i + 2] === want) for (let j = 0; j < 9; j++) order2.push(ground[i + j])
   /* ---- trees by square, in mixed order, so that far squares can draw only some of them ---- */
   const tn = D.treeS.length, cells = new Map()
-  { let e = 0, n = 0; for (let i = 0; i < tn; i++) { e = ((e + D.treeXY[i]) << 16) >> 16; n = ((n + D.treeXY[tn + i]) << 16) >> 16; const k = Math.floor((n * U + 5632) / 512) * 32 + Math.floor((e * U + 6656) / 512); if (!cells.has(k)) cells.set(k, []); cells.get(k).push([e * U, n * U, D.treeS[i] / 10, dice(i, 9)]) } }
+  { let e = 0, n = 0; for (let i = 0; i < tn; i++) { e = ((e + D.treeXY[i]) << 16) >> 16; n = ((n + D.treeXY[tn + i]) << 16) >> 16; if (!inside(e * U, n * U) || (!detail && i % 3 === 0)) continue; const k = Math.floor((n * U + 5632) / 512) * 32 + Math.floor((e * U + 6656) / 512); if (!cells.has(k)) cells.set(k, []); cells.get(k).push([e * U, n * U, D.treeS[i] / 10, dice(i, 9)]) } }
   const trees = new Float32Array(tn * 4), woods = []
   { let at = 0; for (const list of cells.values()) { list.sort((a, b) => a[3] - b[3]); const c = { t: at, tn: list.length, e0: 1e9, e1: -1e9, n0: 1e9, n1: -1e9, h: 12 }; for (const v of list) { trees.set([v[0], v[1], v[2], dice(v[0], v[1])], at++ * 4); c.e0 = Math.min(c.e0, v[0]); c.e1 = Math.max(c.e1, v[0]); c.n0 = Math.min(c.n0, v[1]); c.n1 = Math.max(c.n1, v[1]) } woods.push(c) } }
-  return { walls: walls.buffer, wallN: w, roof: roof.done(), roofN: roof.n, tiles, boxes: boxes.done(), seg: Float32Array.from(seg), flow: Float32Array.from(flow), ground: Float32Array.from(order2), trees, woods, rims: rims.done(), balc: balc.done(), parked, parks, X, Y, start }
+  return { walls: detail ? walls.buffer : walls.buffer.slice(0, w * 16), wallN: w, roof: roof.done(), roofN: roof.n, tiles, boxes: boxes.done(), seg: Float32Array.from(seg), flow: Float32Array.from(flow), ground: Float32Array.from(order2), trees, woods, rims: rims.done(), balc: balc.done(), parked, parks, X, Y, start }
 }
 if (typeof module !== 'undefined') module.exports = buildTown

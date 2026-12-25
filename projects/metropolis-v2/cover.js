@@ -102,5 +102,6 @@ void main(){ float d=front-t; if(d<0.)discard; float edge=clamp(kind+.75-abs(s),
     close() { this.alive = false; this.canvas.remove(); this.gl?.getExtension('WEBGL_lose_context')?.loseContext(); this.canvas.width = this.canvas.height = 1; window.STREETS = null }
     leave(view) { return new Promise((done) => { if (!this.count || this.calm) { this.close(); return done() } this.leaving = { at: performance.now(), ms: 3000, view, done } }) }
   }
-  MT.cover = new Cover(document.getElementById('ink'))
+  // A phone opens with a plain red page: a second graphics canvas would cost it too much
+  if (MT.small) window.STREETS = null; else MT.cover = new Cover(document.getElementById('ink'))
 })()

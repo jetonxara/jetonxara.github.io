@@ -1,10 +1,16 @@
 <!DOCTYPE html>
-<html lang="sq"><head><meta charset="utf-8"><script>if(matchMedia('(pointer: coarse)').matches||innerWidth<=860)location.replace('phone.html')</script>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="sq"><head><meta charset="utf-8">
+<script>
+// Phone or computer? A computer opens the full city at once. A phone first gets phone.html with a button, and comes back here with
+// ?edition=phone. If the phone closed the city last time, it goes back to that page and never tries again by itself
+{const n=navigator,phone=/iPhone|iPad|Android/i.test(n.userAgent)||matchMedia('(pointer: coarse)').matches||/Mac/.test(n.platform)&&n.maxTouchPoints>1,q=location.search
+let closed=0;try{closed=+sessionStorage.getItem('mt2.start')||0}catch{}
+if(phone&&!/edition=computer/.test(q)&&(!/edition=phone/.test(q)||closed)){location.replace('phone.html'+(closed?'?closed':'')+location.hash);document.write('<!--')}} // the rest of this page is skipped
+</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Metropolis V2.1: Tirana në duart e tua</title>
 <meta name="description" content="Tirana in 3D, as a miniature and for real. Close a street and watch the traffic find another way, build a tower, pull the sun, or fly a small red plane.">
 <meta name="theme-color" content="#da1a20">
-<link rel="stylesheet" href="style.css?v=3"></head>
+<link rel="stylesheet" href="style.css?v=4"></head>
 <body class="closed">
 <main><div id="globe"></div><canvas id="city"></canvas><div id="hand" tabindex="0"></div><div id="names"></div><svg id="path" hidden></svg><div id="split" hidden><i></i></div><div id="dots"></div></main>
 <div id="shadeTop" aria-hidden="true"></div>
@@ -40,7 +46,7 @@
 <footer id="foot"><div id="logos" role="group"></div><div id="mine"><span id="osm"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></span><span id="sim" hidden></span><button id="own"></button></div></footer>
 
 <div id="veil"><canvas id="ink"></canvas><div id="intro"><h2>Tirana</h2><p id="iText"></p></div></div>
-<script src="core.js?v=3"></script><script src="data/cover.js?v=3"></script><script src="cover.js?v=3"></script>
-<script src="config.js?v=3"></script><script src="data.js?v=3"></script><script src="flows.js?v=3"></script><script src="extra.js?v=3"></script><script src="earcut.js?v=3"></script><script src="build.js?v=3"></script><script src="brain.js?v=3"></script>
-<script src="toy.js?v=3"></script><script src="solid.js?v=3"></script><script src="camera.js?v=3"></script><script src="traffic.js?v=3"></script><script src="flight.js?v=3"></script><script src="plan.js?v=3"></script><script src="places.js?v=3"></script><script src="sunpath.js?v=3"></script><script src="fleet.js?v=3"></script><script src="marks.js?v=3"></script><script src="real.js?v=3"></script><script src="app.js?v=3"></script>
+<script src="core.js?v=4"></script><script src="data/cover.js?v=4"></script><script src="cover.js?v=4"></script>
+<script src="config.js?v=4"></script><script src="data.js?v=4"></script><script src="flows.js?v=4"></script><script src="extra.js?v=4"></script><script src="earcut.js?v=4"></script><script src="build.js?v=4"></script><script src="brain.js?v=4"></script>
+<script src="toy.js?v=4"></script><script src="solid.js?v=4"></script><script src="camera.js?v=4"></script><script src="traffic.js?v=4"></script><script src="flight.js?v=4"></script><script src="plan.js?v=4"></script><script src="places.js?v=4"></script><script src="sunpath.js?v=4"></script><script src="fleet.js?v=4"></script><script src="marks.js?v=4"></script><script src="real.js?v=4"></script><script src="app.js?v=4"></script>
 </body></html>

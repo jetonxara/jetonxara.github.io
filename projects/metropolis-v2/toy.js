@@ -11,7 +11,7 @@ precision highp float; precision highp int; precision highp sampler2DShadow;
 uniform mat4 uVP; uniform vec3 uEye,uSun,uLight,uShade,uHaze,uSky; uniform float uNight,uLow,uTime,uFog,uSunny,uDetail; uniform vec2 uScreen;
 uniform mat4 uS0,uS1; uniform vec4 uNear; uniform sampler2DShadow uM0,uM1; uniform sampler2D uHigh; uniform float uShadowOn,uTexel0,uTexel1,uSoft;
 `
-  const LIGHT = (MT.small ? '#define SMALL\n' : '') + `
+  const LIGHT = (MT.small ? '#define SMALL\n#define LITE 1.\n' : '#define LITE 0.\n') + `
 float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y); }
 float high(vec2 p){ return texture(uHigh,p/vec2(12800.,11200.)+.5).r*60.; }
@@ -22,6 +22,10 @@ float soft(sampler2DShadow m,vec3 q,float t){
 #endif
  float s=texture(m,q); s+=texture(m,q+vec3(-.94,-.40,0.)*t)+texture(m,q+vec3(.35,-.93,0.)*t)+texture(m,q+vec3(.94,.30,0.)*t)+texture(m,q+vec3(-.30,.92,0.)*t); s+=texture(m,q+vec3(-.40,.10,0.)*t)+texture(m,q+vec3(.10,-.42,0.)*t)+texture(m,q+vec3(.42,.22,0.)*t)+texture(m,q+vec3(.02,.46,0.)*t); return s/9.; }
 float shadow(vec3 p,vec3 n){ if(uShadowOn<.5)return 1.; float k=1.;
+#ifdef SMALL
+ { vec4 a=uS0*vec4(p+n*uNear.w,1.); vec2 e=abs(a.xy); float m=max(e.x,e.y); return m>.98?1.:mix(tap(uM0,a.xyz*.5+.5,uSoft),1.,smoothstep(.80,.98,m)); }
+#endif
+
  vec4 a=uS0*vec4(p+n*uNear.w,1.); vec3 q=a.xyz*.5+.5; vec2 e=abs(a.xy); float in0=1.-smoothstep(.9,.98,max(e.x,e.y));
  if(in0>0.)k=soft(uM0,q,uSoft);
  if(in0<1.){ vec4 b=uS1*vec4(p+n*4.,1.); vec3 r=b.xyz*.5+.5; vec2 g=abs(b.xy); float f=max(g.x,g.y)<.99?tap(uM1,r,uTexel1):1.; k=mix(f,k,in0); }
@@ -70,7 +74,7 @@ void main(){ uint style=I.y&7u; bool shop=(I.y&8u)!=0u; int bal=int(I.y>>4u); fl
   float un=0.; if(!b&&hash(vec2(i*7.7+seed,j*3.3+seed))>.74){ vec2 c=vec2((x-.90)*cw,(y-.14)*F); vec2 m=smoothstep(vec2(.42)+fw,vec2(.42)-fw,abs(c)*vec2(1.,1.35)); un=m.x*m.y; t=mix(t,mix(vec3(.80,.80,.77),vec3(.42,.44,.46),smoothstep(.24+fw.x,.24-fw.x,length(c))),un); t*=1.-.30*smoothstep(.5,.0,abs(c.x))*smoothstep(-1.3,-.35,c.y)*step(c.y,-.3); }
   float band=close*box(vec2(.5,y),vec2(-1.,-.02),vec2(2.,.035),vec2(1e-4,w.y))*step(.4,r1)*step(.5,j); t=mix(t,t*.88,band);
   // Under a balcony the wall is in its shade; from far away the balcony itself is only a light line
-  if(b){ t*=1.-.30*smoothstep(.55,1.,y)*near; float line=box(vec2(x,y),vec2(.04,-.02),vec2(.96,.34),w); t=mix(t,mix(a,vec3(.93),.42),line*(1.-close)); }
+  if(b){ t*=1.-.30*smoothstep(.55,1.,y)*near; float line=box(vec2(x,y),vec2(.04,-.02),vec2(.96,.34),w); t=mix(t,mix(a,vec3(.93),.42),line*(LITE>.5?1.:1.-close)); }
   a=mix(mix(a,vec3(.36,.38,.40),.30*ok),mix(a,t,ok),near); shine=.30*open*pane*near*(1.-roll); glow=lamp*lit*open*pane*(1.-un)*(1.-roll*.8)*ok*mix(.55,1.,near); }
  float ao=closed(P)*mix(.62,1.,smoothstep(0.,2.6,z)); vec3 c=shade(a,N,P,ao); c+=shine*pow(max(dot(reflect(V,N),uSun),0.),24.)*uLight*uSunny;
  c+=uNight*(glow*1.12+a*vec3(1.,.64,.32)*.30*exp(-z*.16)*step(.5,high(P.xy)*.2)); o=vec4(fog(c,P),1.); }`
@@ -194,7 +198,7 @@ precision highp float; in vec2 Q; uniform sampler2D uT; uniform vec2 uD; out vec
     constructor(canvas) {
       this.canvas = canvas
       this.small = MT.small
-      this.gl = canvas.getContext('webgl2', { antialias: !(MT.small && devicePixelRatio > 2.4), alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance', stencil: false })
+      this.gl = canvas.getContext('webgl2', { antialias: !MT.small || devicePixelRatio < 1.5, alpha: true, premultipliedAlpha: true, powerPreference: MT.small ? 'default' : 'high-performance', stencil: false })
       if (!this.gl) throw Error('webgl')
       this.ease = clamp(+(MT.store.get('ease21') || 0), 0, 4)
       this.programs = {}; this.time = 0; this.towers = []; this.flowShow = 0; this.flowMode = 0; this.far = 0
@@ -274,9 +278,9 @@ precision highp float; in vec2 Q; uniform sampler2D uT; uniform vec2 uD; out vec
     targets() {
       const { gl } = this
       const depth = (n) => { const t = this.texture(n, n, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL); const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0); return { t, f, n } }
-      this.m0 = depth(this.small ? (MT.detail ? 1536 : 1024) : 4096); this.m1 = depth(this.small ? (MT.detail ? 1280 : 1024) : 3072)
+      this.m0 = depth(this.small ? 1024 : 4096); this.m1 = this.small ? this.m0 : depth(3072)
       // How high the city is around every point: gives soft shade in narrow streets and courtyards
-      const W = 1024, H = 896, make = () => { const t = this.texture(W, H, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR), f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, f } }
+      const W = this.small ? 512 : 1024, H = this.small ? 448 : 896, make = () => { const t = this.texture(W, H, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR), f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, f } }
       this.hA = make(); this.hB = make(); this.hSize = [W, H]
       this.measure()
       gl.bindFramebuffer(gl.FRAMEBUFFER, null)
@@ -399,7 +403,7 @@ precision highp float; in vec2 Q; uniform sampler2D uT; uniform vec2 uD; out vec
     }
 
     resize() {
-      const c = this.canvas, dpr = Math.min(devicePixelRatio || 1, 2), most = [3.4e6, 2.3e6, 1.6e6, 1.1e6, 0.75e6][this.ease] * (this.small ? (MT.detail ? 0.36 : 0.24) : 1), w = c.clientWidth || innerWidth, h = c.clientHeight || innerHeight, k = Math.min(dpr, Math.sqrt(most / (w * h)))
+      const c = this.canvas, dpr = Math.min(devicePixelRatio || 1, 2), most = [3.4e6, 2.3e6, 1.6e6, 1.1e6, 0.75e6][this.ease] * (this.small ? 0.25 : 1), w = c.clientWidth || innerWidth, h = c.clientHeight || innerHeight, k = Math.min(dpr, Math.sqrt(most / (w * h)))
       const W = Math.max(2, Math.round(w * k)), H = Math.max(2, Math.round(h * k))
       if (c.width !== W || c.height !== H) { c.width = W; c.height = H }
       this.w = w; this.h = h
@@ -439,8 +443,8 @@ precision highp float; in vec2 Q; uniform sampler2D uT; uniform vec2 uD; out vec
       const { gl } = this
       if (this.ease > 3 || this.sunny < 0.02) { for (const m of [this.m0, this.m1]) if (!m.vp) { m.vp = new Float32Array(16); m.push = 1 } return }
       const S = this.sun, r = unit(cross([0, 0, 1], S)), t = cross(S, r), make = (m, c, half) => { const px = (half * 2) / m.n, a = Math.round(dot(r, c) / px) * px, b = Math.round(dot(t, c) / px) * px, z = dot(S, c), deep = half * 1.6 + 900; m.vp = new Float32Array([r[0] / half, t[0] / half, -S[0] / deep, 0, r[1] / half, t[1] / half, -S[1] / deep, 0, r[2] / half, t[2] / half, -S[2] / deep, 0, -a / half, -b / half, z / deep, 1]); m.push = px * 1.6; const P = (v, k) => [v[0], v[1], v[2], -k]; m.planes = [P(r, a - half), P(r.map((v) => -v), -a - half), P(t, b - half), P(t.map((v) => -v), -b - half)] }
-      const { f } = this.axes, d = this.dist, flat = Math.hypot(f[0], f[1]) || 1, ahead = Math.min(d, 2600), half = clamp(d * 1.05, 260, 3600), c = [this.eye[0] + f[0] * ahead * 1.05, this.eye[1] + f[1] * ahead * 1.05, 0]
-      const o = this.m0, moved = !o.c || Math.hypot(o.c[0] - c[0], o.c[1] - c[1]) > half * 0.22 || half > o.half * 1.12 || half < o.half * 0.62
+      const { f } = this.axes, d = this.dist, flat = Math.hypot(f[0], f[1]) || 1, ahead = Math.min(d, 2600), half = clamp(d * 1.05, this.small ? 420 : 260, this.small ? 1700 : 3600), c = [this.eye[0] + f[0] * ahead * 1.05, this.eye[1] + f[1] * ahead * 1.05, 0]
+      const o = this.m0, moved = !o.c || (!this.small || !this.busy || Math.hypot(o.c[0] - c[0], o.c[1] - c[1]) > half * 0.6) && (Math.hypot(o.c[0] - c[0], o.c[1] - c[1]) > half * 0.22 || half > o.half * 1.12 || half < o.half * 0.62)
       const draw = (m) => {
         gl.bindFramebuffer(gl.FRAMEBUFFER, m.f); gl.viewport(0, 0, m.n, m.n); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.6, 3)
         const far = m === this.m1, set = (n) => { const u = this.use(n); gl.uniformMatrix4fv(u.uVP, false, m.vp); if (u.uSun) gl.uniform3fv(u.uSun, S); if (u.uFlat) gl.uniform1f(u.uFlat, 1); return u }
@@ -448,7 +452,7 @@ precision highp float; in vec2 Q; uniform sampler2D uT; uniform vec2 uD; out vec
         gl.disable(gl.POLYGON_OFFSET_FILL)
       }
       if (this.stale) this.stale = false, o.c = null, (this.far1 = true)
-      if (this.far1 && (!this.dragging || (this.tick = (this.tick || 0) + 1) % 5 === 0 || !this.m1.vp)) { this.far1 = false; make(this.m1, [0, 0, 0], 6900); draw(this.m1) }
+      if (!this.small && this.far1 && (!this.dragging || (this.tick = (this.tick || 0) + 1) % 5 === 0 || !this.m1.vp)) { this.far1 = false; make(this.m1, [0, 0, 0], 6900); draw(this.m1) }
       if (!o.c || moved) { o.c = c; o.half = half; make(o, c, half); draw(o) }
       gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     }
@@ -477,8 +481,8 @@ precision highp float; in vec2 Q; uniform sampler2D uT; uniform vec2 uD; out vec
         set(pre + 'box'); gl.bindVertexArray(this.boxV); gl.bindBuffer(gl.ARRAY_BUFFER, this.parkB); for (const q of town.parks) { if (!share(q)) continue; if (main) q.near = this.away(q); if (near(1000)(q)) { gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 32, q.b * 32); gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 32, q.b * 32 + 16); gl.drawArraysInstanced(gl.TRIANGLES, 0, 30, q.bn) } }
       }
       set(pre + 'tree'); gl.bindVertexArray(this.treeV); gl.bindBuffer(gl.ARRAY_BUFFER, this.treeB)
-      const thin = [1, 1, 0.8, 0.6, 0.45][this.ease] * (MT.detail ? 1 : 0.6)
-      for (const q of town.woods) { let s = share(q); if (s <= 0) continue; const D = main ? this.away(q) : 0; s = (main ? clamp(3400 / Math.max(D, 1), 0.35, 1) : far ? 0.5 : 1) * thin; gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 16, q.t * 16); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, Math.ceil(q.tn * s)) }
+      const thin = [1, 1, 0.8, 0.6, 0.45][this.ease]
+      for (const q of town.woods) { let s = share(q); if (s <= 0) continue; const D = main ? this.away(q) : 0; s = (main ? clamp((this.small ? 1100 : 3400) / Math.max(D, 1), this.small ? 0.2 : 0.35, 1) : far ? 0.5 : 1) * thin; gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 16, q.t * 16); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, Math.ceil(q.tn * s)) }
       if (main) { set('trunk'); for (const q of town.woods) if (share(q) > 0 && this.away(q) < 620) { gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 16, q.t * 16); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, q.tn) } }
     }
     away(q) { const x = clamp(this.eye[0], q.e0, q.e1) - this.eye[0], y = clamp(this.eye[1], q.n0, q.n1) - this.eye[1]; return Math.hypot(x, y, this.eye[2]) }
@@ -488,7 +492,7 @@ precision highp float; in vec2 Q; uniform sampler2D uT; uniform vec2 uD; out vec
       if (this.lost) return
       this.time += dt
       if (this.canvas.clientWidth !== this.w || this.canvas.clientHeight !== this.h) this.resize()
-      this.fog = mix(0.000066, 0.000090, Math.max(this.low, this.night)) * mix(1, 0.42, clamp((this.eye[2] - 900) / 4500, 0, 1)) // looking down from high up the air is thinner
+      this.fog = (this.small ? 2.6 : 1) * mix(0.000066, 0.000090, Math.max(this.low, this.night)) * mix(1, 0.42, clamp((this.eye[2] - 900) / 4500, 0, 1)) // looking down from high up the air is thinner
       if (!alone) this.shadows()
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.m0.t); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.m1.t); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.hA.t); gl.activeTexture(gl.TEXTURE0)
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.canvas.width, this.canvas.height)
@@ -505,11 +509,11 @@ precision highp float; in vec2 Q; uniform sampler2D uT; uniform vec2 uD; out vec
         set('land'); gl.bindVertexArray(this.landV); gl.drawArrays(gl.TRIANGLES, 0, this.landN)
         alpha()
         const caps = (c, grow, a, b) => { u = set('road'); gl.uniform1f(u.uGrow, grow); gl.uniform2f(u.uKinds, a, b); gl.bindVertexArray(c.v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, c.n) }
-        caps(this.rivers, 0, 6, 6); if (this.dist < 2600) caps(this.streets, 1.9, 0, 5); caps(this.streets, 0, 0, 5); if (this.newRoads?.n) { caps(this.newRoads, 1.9, 0, 5); caps(this.newRoads, 0, 0, 5) }
+        caps(this.rivers, 0, 6, 6); if (this.dist < (this.small ? 1500 : 2600)) caps(this.streets, 1.9, 0, 5); caps(this.streets, 0, 0, 5); if (this.newRoads?.n) { caps(this.newRoads, 1.9, 0, 5); caps(this.newRoads, 0, 0, 5) }
         if (this.zebraN && this.dist < 2400) { set('zebra'); gl.bindVertexArray(this.zebraV); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.zebraN) }
         gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true)
-        const lod = this.small ? 2400 : 4200, cut = [1, 0.9, 0.7, 0.55, 0.42][this.ease]
-        this.city(set, '', (q) => { if (!this.inView(q, this.planes)) return 0; q.near = this.away(q); return q.near < lod * cut ? 1 : clamp((lod * cut) / q.near, 0.30, 0.9) }, false)
+        const lod = this.small ? 1300 : 4200, cut = [1, 0.9, 0.7, 0.55, 0.42][this.ease]
+        this.city(set, '', (q) => { if (!this.inView(q, this.planes)) return 0; q.near = this.away(q); return q.near < lod * cut ? 1 : q.near > (this.small ? 4300 : 1e9) ? 0 : clamp((lod * cut) / q.near, 0.30, 0.9) }, false)
         if (this.flowShow > 0.01 || this.marked) {
           gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); u = set('flow'); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.stateT); gl.uniform1i(u.uState, 0); gl.uniform1f(u.uBig, this.flowShow); gl.uniform1f(u.uMode, this.flowMode); gl.bindVertexArray(this.flowV)
           gl.uniform1f(u.uGhost, 1); gl.depthFunc(gl.GREATER); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.flowN); gl.uniform1f(u.uGhost, 0); gl.depthFunc(gl.LEQUAL); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.flowN)
@@ -524,7 +528,7 @@ precision highp float; in vec2 Q; uniform sampler2D uT; uniform vec2 uD; out vec
                 gl.uniform1f(u.uHull, 0); gl.drawArraysInstanced(gl.TRIANGLES, 0, m.k, m.n)
       }
       const high = this.eye[2], cl = alone ? 0 : this.dist > 1500 && high > 900 && !this.flying ? 0 : 1
-      if (cl && this.ease < 4) { // clouds, far ones first
+      if (cl && this.ease < 4 && !this.small) { // clouds, far ones first
         const n = this.clouds.length / 4, w = (x) => ((((x + this.time * 5 + 16000) % 32000) + 32000) % 32000) - 16000, id = (this.cloudOrder ||= [...Array(n).keys()])
         if (!(this.cloudTick = ((this.cloudTick || 0) + 1) % 20) || !this.cloudData) { const d = id.map((i) => Math.hypot(w(this.clouds[i * 4]) - this.eye[0], this.clouds[i * 4 + 1] - this.eye[1])); const o = id.slice().sort((a, b) => d[b] - d[a]); this.cloudData = new Float32Array(o.flatMap((i) => this.clouds.slice(i * 4, i * 4 + 4))); gl.bindBuffer(gl.ARRAY_BUFFER, this.cloudB); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.cloudData) }
         alpha(); gl.depthMask(false); gl.enable(gl.DEPTH_TEST); u = set('cloud'); gl.uniform1f(u.uClouds, this.flying ? 1 : clamp((1200 - high) / 400, 0, 1)); gl.bindVertexArray(this.cloudV); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); gl.depthMask(true); gl.disable(gl.BLEND)

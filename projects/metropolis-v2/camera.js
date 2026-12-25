@@ -10,7 +10,7 @@
     to(s, seconds = 2.6) {
       this.stop(); this.follow = null
       const a = { ...this.now }, b = { ...this.goal, u: 0, ...s }, way = Math.hypot(b.e - a.e, b.n - a.n)
-      b.p = clamp(b.p, -89, this.top(b.d)); a.h = b.h - turn(a.h, b.h)
+      if (MT.small) { b.e = clamp(b.e, -2900, 2900); b.n = clamp(b.n, -2900, 2900); b.d = Math.min(b.d, 3600) } b.p = clamp(b.p, -89, this.top(b.d)); a.h = b.h - turn(a.h, b.h)
       this.move = { a, b, t: 0, s: this.calm ? 0.01 : seconds * (this.gentle ? 1.35 : 1) * clamp(0.6 + way / 2800, 0.6, 1.6), rise: clamp(way / Math.max(a.d, b.d) / 3, 0, 0.8) }
       return new Promise((ok) => (this.move.done = ok))
     }
@@ -18,11 +18,11 @@
     back(v, seconds = 2.6) { return this.to({ ...v, u: 0 }, seconds) }
     stop() { const m = this.move; this.move = null; this.orbit = 0; if (m) { Object.assign(this.goal, this.now); m.done?.(false) } }
     // From far away the city is always seen from above: looking flat over the edge of the map shows nothing good
-    top(d) { return mix(-7, -24, clamp((d - 1500) / 5500, 0, 1)) }
-    bound() { const g = this.goal; g.e = clamp(g.e, -5900, 5900); g.n = clamp(g.n, -5000, 5000); g.d = clamp(g.d, 60, 9000); g.p = clamp(g.p, -89, this.top(g.d)) }
+    top(d) { if (MT.small) return mix(-14, -34, clamp((d - 500) / 2200, 0, 1)); return mix(-7, -24, clamp((d - 1500) / 5500, 0, 1)) }
+    bound() { const g = this.goal; const X = MT.small ? 2900 : 5900, Y = MT.small ? 2900 : 5000, F = MT.small ? 3600 : 9000; g.e = clamp(g.e, -X, X); g.n = clamp(g.n, -Y, Y); g.d = clamp(g.d, 60, F); g.p = clamp(g.p, -89, this.top(g.d)) }
     unit() { return (2 * this.goal.d * this.toy.ky) / this.toy.h } // metres for one dot at the centre
     pan(dx, dy) { const g = this.goal, k = this.unit(), f = (dy * k) / Math.max(0.42, Math.sin(-g.p * R)), s = -dx * k, a = g.h * R; g.e += Math.cos(a) * s + Math.sin(a) * f; g.n += -Math.sin(a) * s + Math.cos(a) * f; this.bound() }
-    zoom(k, x = this.toy.w / 2, y = this.toy.h / 2) { const g = this.goal, d = g.d; g.d = clamp(d * k, 60, 9000); const f = 1 - g.d / d, X = x - this.toy.w / 2, Y = y - this.toy.h / 2, u = (2 * d * this.toy.ky) / this.toy.h, a = g.h * R, s = X * u * f, v = clamp((-Y * u) / Math.max(0.42, Math.sin(-g.p * R)), -d, d) * f; g.e += Math.cos(a) * s + Math.sin(a) * v; g.n += -Math.sin(a) * s + Math.cos(a) * v; this.bound() }
+    zoom(k, x = this.toy.w / 2, y = this.toy.h / 2) { const g = this.goal, d = g.d; g.d = clamp(d * k, 60, MT.small ? 3600 : 9000); const f = 1 - g.d / d, X = x - this.toy.w / 2, Y = y - this.toy.h / 2, u = (2 * d * this.toy.ky) / this.toy.h, a = g.h * R, s = X * u * f, v = clamp((-Y * u) / Math.max(0.42, Math.sin(-g.p * R)), -d, d) * f; g.e += Math.cos(a) * s + Math.sin(a) * v; g.n += -Math.sin(a) * s + Math.cos(a) * v; this.bound() }
     spin(dx, dy) { this.goal.h -= dx * 0.25; this.goal.p -= dy * 0.2; this.bound() }
     touch() { this.stop(); if (this.follow) { const n = this.now; this.follow = null; Object.assign(this.goal, n, { u: 0 }) } this.speed = [0, 0]; this.onTouch?.() }
     ground(x, y) { const r = this.toy.ray(x, y), z = this.toy.eye[2]; if (r[2] > -0.01) return null; const t = -z / r[2]; return [this.toy.eye[0] + r[0] * t, this.toy.eye[1] + r[1] * t] }
