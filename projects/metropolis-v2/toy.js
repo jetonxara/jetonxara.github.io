@@ -11,12 +11,16 @@ precision highp float; precision highp int; precision highp sampler2DShadow;
 uniform mat4 uVP; uniform vec3 uEye,uSun,uLight,uShade,uHaze,uSky; uniform float uNight,uLow,uTime,uFog,uSunny,uDetail; uniform vec2 uScreen;
 uniform mat4 uS0,uS1; uniform vec4 uNear; uniform sampler2DShadow uM0,uM1; uniform sampler2D uHigh; uniform float uShadowOn,uTexel0,uTexel1,uSoft;
 `
-  const LIGHT = `
+  const LIGHT = (MT.small ? '#define SMALL\n' : '') + `
 float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y); }
 float high(vec2 p){ return texture(uHigh,p/vec2(12800.,11200.)+.5).r*60.; }
 float tap(sampler2DShadow m,vec3 q,float t){ float s=0.; s+=texture(m,q+vec3(-.7,-.35,0.)*t); s+=texture(m,q+vec3(.35,-.7,0.)*t); s+=texture(m,q+vec3(.7,.35,0.)*t); s+=texture(m,q+vec3(-.35,.7,0.)*t); return s*.25; }
-float soft(sampler2DShadow m,vec3 q,float t){ float s=texture(m,q); s+=texture(m,q+vec3(-.94,-.40,0.)*t)+texture(m,q+vec3(.35,-.93,0.)*t)+texture(m,q+vec3(.94,.30,0.)*t)+texture(m,q+vec3(-.30,.92,0.)*t); s+=texture(m,q+vec3(-.40,.10,0.)*t)+texture(m,q+vec3(.10,-.42,0.)*t)+texture(m,q+vec3(.42,.22,0.)*t)+texture(m,q+vec3(.02,.46,0.)*t); return s/9.; }
+float soft(sampler2DShadow m,vec3 q,float t){
+#ifdef SMALL
+ return tap(m,q,t*1.2);
+#endif
+ float s=texture(m,q); s+=texture(m,q+vec3(-.94,-.40,0.)*t)+texture(m,q+vec3(.35,-.93,0.)*t)+texture(m,q+vec3(.94,.30,0.)*t)+texture(m,q+vec3(-.30,.92,0.)*t); s+=texture(m,q+vec3(-.40,.10,0.)*t)+texture(m,q+vec3(.10,-.42,0.)*t)+texture(m,q+vec3(.42,.22,0.)*t)+texture(m,q+vec3(.02,.46,0.)*t); return s/9.; }
 float shadow(vec3 p,vec3 n){ if(uShadowOn<.5)return 1.; float k=1.;
  vec4 a=uS0*vec4(p+n*uNear.w,1.); vec3 q=a.xyz*.5+.5; vec2 e=abs(a.xy); float in0=1.-smoothstep(.9,.98,max(e.x,e.y));
  if(in0>0.)k=soft(uM0,q,uSoft);
@@ -130,7 +134,13 @@ void main(){ S=vec3(t.w,fract(t.w*7.31),0.); float tall=S.x<.13?1.9:1., r=t.z*.3
 void main(){ vec2 q=Q*1.12; float id=S.x*97., near=1.-smoothstep(260.,900.,S.z), px=fwidth(Q.x); vec3 best=vec3(0.); float bz=-9., lobe=0.;
  float leaf=noise(q*7.+id)-.5, tiny=noise(q*19.+id*3.)-.5; vec2 p=q+(vec2(leaf,noise(q*7.-id)-.5)*.16+vec2(tiny,noise(q*19.-id)-.5)*.09*near);
  if(S.x<.13){ float l=dot(p,p); if(l>.86)discard; best=vec3(p,sqrt(1.-l)); bz=0.; }
- else { for(int i=0;i<6;i++){ float k=float(i); vec2 h=vec2(hash(vec2(id,k)),hash(vec2(k*3.7,id))); float an=k*1.047+h.x*1.1; vec3 c=i==0?vec3(0.,.02,.18):vec3(cos(an)*.47,sin(an)*.42,.12+.34*h.y); float rr=i==0?.66:.40+.15*h.x; vec2 d=p-c.xy; float m=rr*rr-dot(d,d); if(m>0.){ float z=c.z+sqrt(m); if(z>bz){ bz=z; best=vec3(d,sqrt(m))/rr; lobe=h.y; } } } if(bz<-8.)discard; }
+ else { 
+#ifdef SMALL
+#define LOBES 4
+#else
+#define LOBES 6
+#endif
+ for(int i=0;i<LOBES;i++){ float k=float(i)*(6./float(LOBES)); vec2 h=vec2(hash(vec2(id,k)),hash(vec2(k*3.7,id))); float an=k*1.047+h.x*1.1; vec3 c=i==0?vec3(0.,.02,.18):vec3(cos(an)*.47,sin(an)*.42,.12+.34*h.y); float rr=i==0?.66:.40+.15*h.x; vec2 d=p-c.xy; float m=rr*rr-dot(d,d); if(m>0.){ float z=c.z+sqrt(m); if(z>bz){ bz=z; best=vec3(d,sqrt(m))/rr; lobe=h.y; } } } if(bz<-8.)discard; }
  vec3 n=normalize(R*best.x+U*best.y-F*best.z); n=normalize(n+(R*leaf+U*tiny)*.9*mix(.35,1.,near));
  vec3 c=S.x<.13?vec3(.16,.25,.15):S.x<.40?vec3(.25,.35,.16):S.x<.62?vec3(.32,.39,.19):S.x<.82?vec3(.21,.32,.17):S.x<.955?vec3(.36,.41,.24):S.x<.98?vec3(.50,.40,.20):vec3(.44,.27,.17);
  c*=.94+.30*lobe+.50*leaf*mix(.4,1.,near)+.40*tiny*near; float deep=clamp(.55+.45*best.z,0.,1.)*clamp(.72+.28*dot(best.xy*0.+q,vec2(0.,1.))*abs(U.z)+.2*(1.-abs(U.z)),0.,1.);
@@ -255,6 +265,8 @@ precision highp float; in vec2 Q; uniform sampler2D uT; uniform vec2 uD; out vec
       this.targets()
       this.resize()
       this.ready = true
+      // The graphics card has it now
+      for (const k of ['walls', 'roof', 'boxes', 'rims', 'balc', 'parked', 'seg', 'flow', 'ground', 'trees']) town[k] = null
     }
     // Programs are linked by the driver in the background. Asking too early would block the page
     linked() { const { gl } = this, x = gl.getExtension('KHR_parallel_shader_compile'); return !x || Object.values(this.programs).every((p) => gl.getProgramParameter(p.p, x.COMPLETION_STATUS_KHR)) }
@@ -262,7 +274,7 @@ precision highp float; in vec2 Q; uniform sampler2D uT; uniform vec2 uD; out vec
     targets() {
       const { gl } = this
       const depth = (n) => { const t = this.texture(n, n, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL); const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0); return { t, f, n } }
-      this.m0 = depth(this.small ? 2048 : 4096); this.m1 = depth(this.small ? 1536 : 3072)
+      this.m0 = depth(this.small ? (MT.detail ? 1536 : 1024) : 4096); this.m1 = depth(this.small ? (MT.detail ? 1280 : 1024) : 3072)
       // How high the city is around every point: gives soft shade in narrow streets and courtyards
       const W = 1024, H = 896, make = () => { const t = this.texture(W, H, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR), f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, f } }
       this.hA = make(); this.hB = make(); this.hSize = [W, H]
@@ -387,7 +399,7 @@ precision highp float; in vec2 Q; uniform sampler2D uT; uniform vec2 uD; out vec
     }
 
     resize() {
-      const c = this.canvas, dpr = Math.min(devicePixelRatio || 1, 2), most = [3.4e6, 2.3e6, 1.6e6, 1.1e6, 0.75e6][this.ease] * (this.small ? 0.55 : 1), w = c.clientWidth || innerWidth, h = c.clientHeight || innerHeight, k = Math.min(dpr, Math.sqrt(most / (w * h)))
+      const c = this.canvas, dpr = Math.min(devicePixelRatio || 1, 2), most = [3.4e6, 2.3e6, 1.6e6, 1.1e6, 0.75e6][this.ease] * (this.small ? (MT.detail ? 0.36 : 0.24) : 1), w = c.clientWidth || innerWidth, h = c.clientHeight || innerHeight, k = Math.min(dpr, Math.sqrt(most / (w * h)))
       const W = Math.max(2, Math.round(w * k)), H = Math.max(2, Math.round(h * k))
       if (c.width !== W || c.height !== H) { c.width = W; c.height = H }
       this.w = w; this.h = h
@@ -465,7 +477,7 @@ precision highp float; in vec2 Q; uniform sampler2D uT; uniform vec2 uD; out vec
         set(pre + 'box'); gl.bindVertexArray(this.boxV); gl.bindBuffer(gl.ARRAY_BUFFER, this.parkB); for (const q of town.parks) { if (!share(q)) continue; if (main) q.near = this.away(q); if (near(1000)(q)) { gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 32, q.b * 32); gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 32, q.b * 32 + 16); gl.drawArraysInstanced(gl.TRIANGLES, 0, 30, q.bn) } }
       }
       set(pre + 'tree'); gl.bindVertexArray(this.treeV); gl.bindBuffer(gl.ARRAY_BUFFER, this.treeB)
-      const thin = [1, 1, 0.8, 0.6, 0.45][this.ease]
+      const thin = [1, 1, 0.8, 0.6, 0.45][this.ease] * (MT.detail ? 1 : 0.6)
       for (const q of town.woods) { let s = share(q); if (s <= 0) continue; const D = main ? this.away(q) : 0; s = (main ? clamp(3400 / Math.max(D, 1), 0.35, 1) : far ? 0.5 : 1) * thin; gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 16, q.t * 16); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, Math.ceil(q.tn * s)) }
       if (main) { set('trunk'); for (const q of town.woods) if (share(q) > 0 && this.away(q) < 620) { gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 16, q.t * 16); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, q.tn) } }
     }

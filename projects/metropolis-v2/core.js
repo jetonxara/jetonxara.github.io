@@ -23,6 +23,12 @@
   Object.assign(MT, { clamp, mix, step, R, LAT, LON, KX, KZ, clock, today, zone, weekday, sunAt, sunTimes, sunVector, store, stamp, toLocal: (x, z) => [x * KX, -z * KZ], toCity: (e, n) => [e / KX, -n / KZ] })
   MT.touchy = matchMedia('(pointer: coarse)').matches
   MT.small = innerWidth <= 860 || MT.touchy
+  // A phone closes a page that needs too much memory, and then opens it again. So every start is noted here: if the last one did not
+  // live for ten seconds, this one is lighter, and after three the page stops trying and says so
+  const count = () => { try { return +sessionStorage.getItem('mt2.start') || 0 } catch { return 0 } }, note = (n) => { try { sessionStorage.setItem('mt2.start', n) } catch {} }
+  MT.failed = MT.small ? count() : 0
+  if (MT.small) { note(MT.failed + 1); if (MT.failed) store.set('light', 1); MT.alive = () => setTimeout(() => note(0), 10000); addEventListener('pagehide', () => note(0)) } // a crash sends no pagehide, leaving does
+  MT.detail = !MT.small ? 2 : MT.failed || store.get('light') ? 0 : 1
   MT.calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 
   const bytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)), inflate = async (b64) => new Response(new Blob([bytes(b64)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
@@ -41,8 +47,8 @@
     onmessage = ({ data: q }) => {
       if (q.kind === 'open') {
         D = unpack(q.data)
-        const town = buildTown(D, earcut)
-        say({ kind: 'town', ...town, meta: D.meta }, [town.walls, town.roof, town.rims, town.balc, town.parked.buffer, town.boxes.buffer, town.seg.buffer, town.flow.buffer, town.ground.buffer, town.trees.buffer, town.X.buffer, town.Y.buffer, town.start.buffer])
+        const town = buildTown(D, earcut, q.detail)
+        say({ kind: 'town', ...town, meta: D.meta }, [town.walls, town.roof, town.rims, town.balc, town.parked.buffer, town.boxes, town.seg.buffer, town.flow.buffer, town.ground.buffer, town.trees.buffer, town.X.buffer, town.Y.buffer, town.start.buffer])
         B = makeBrain(D)
         for (const [e, n, h, j, gate] of q.zones) B.zones.push({ e, n, h, j, gate })
         B.snap(); B.gravity()
@@ -74,7 +80,8 @@
     w.onmessage = (e) => on[e.data.kind]?.(e.data)
     w.onerror = (e) => on.error?.(e.message)
     const copy = data.slice(0)
-    w.postMessage({ kind: 'open', data: copy, flows, zones: window.FLOWS.zones }, [copy, flows])
+    w.postMessage({ kind: 'open', detail: MT.detail, data: copy, flows, zones: window.FLOWS.zones }, [copy, flows])
+    window.FLOWS = null
     MT.worker = w
   }
   Object.assign(MT, { inflate, unpack })
