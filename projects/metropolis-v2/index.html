@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="sq"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Metropolis V2.1: Tirana në duart e tua</title>
+<meta name="description" content="Tirana in 3D, as a miniature and for real. Close a street and watch the traffic find another way, build a tower, pull the sun, or fly a small red plane.">
+<meta name="theme-color" content="#da1a20">
+<link rel="stylesheet" href="style.css"></head>
+<body class="closed">
+<main><div id="globe"></div><canvas id="city"></canvas><div id="hand" tabindex="0"></div><div id="names"></div><svg id="path" hidden></svg><div id="split" hidden><i></i></div><div id="dots"></div></main>
+<div id="shadeTop" aria-hidden="true"></div>
+
+<header>
+ <button id="mark">Metropolis</button>
+ <div id="mode" role="group"><button data-mode="toy"></button><button data-mode="real"></button><button data-mode="both"><svg viewBox="0 0 24 24"><path d="M12 3v18M8.500 8 5 12l3.500 4M15.500 8l3.500 4-3.500 4"/></svg></button></div>
+ <div id="right"><span id="note"></span><button id="lang"></button></div>
+</header>
+
+<div id="load" hidden role="status"></div>
+<section id="over" hidden></section>
+<section id="title" aria-live="polite"><h2 id="tName"></h2><p id="tText"></p><div id="tActs"></div></section>
+<section id="clock"><b></b><span></span></section>
+
+<section id="result" hidden aria-live="polite"><div id="rTop"><div><b id="rBig"></b><span id="rText"></span></div><svg id="rLine" viewBox="0 0 120 44" preserveAspectRatio="none"></svg></div><p id="rDay"></p><ul id="rList"></ul><div id="rTask"></div><div id="rActs"></div></section>
+<section id="card" hidden></section>
+<aside id="info" hidden role="dialog" aria-labelledby="iName"></aside>
+<div id="sheet" hidden><div id="sheetIn"></div></div>
+<div id="tools" hidden></div>
+<nav id="dock">
+ <button data-go="places"><svg viewBox="0 0 24 24"><path d="M12 21.500s7-6.600 7-12a7 7 0 1 0-14 0c0 5.400 7 12 7 12Z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span></span></button>
+ <button data-go="light"><svg viewBox="0 0 24 24"><path d="M2 18.500h20M5 18.500a7 7 0 0 1 14 0M12 4.500v3M4.600 8.600l2 2M19.400 8.600l-2 2"/></svg><span></span></button>
+ <button data-go="change"><svg viewBox="0 0 24 24"><path d="M3 20.500 8.500 3.500M21 20.500 15.500 3.500M12 4v3M12 10.500v3M12 17v3.500"/></svg><span></span></button>
+ <button data-go="fly"><svg viewBox="0 0 24 24"><path d="M12 2.500c1 0 1.500 1.500 1.500 3.500v3l8 4.500v2l-8-2.300v4.300l2.500 2v1.500l-4-1.100-4 1.100V19.500l2.500-2v-4.300l-8 2.300v-2l8-4.500V6c0-2 .5-3.500 1.500-3.500Z"/></svg><span></span></button>
+</nav>
+<div id="turn"><button id="north"><svg viewBox="-16 -16 32 32"><g id="needle"><path class="n" d="M0-11 4 0H-4Z"/><path class="s" d="M0 11 4 0H-4Z"/></g></svg></button><button id="tilt"></button><button id="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="minus"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
+
+<div id="help" hidden></div>
+<div id="hud" hidden role="toolbar"><div id="hData"><button id="hSlow"></button><p><b id="hSpeed"></b><i>km/h</i></p><button id="hFast"></button><p><b id="hUp"></b><i>m</i></p><p id="hRing" hidden><svg viewBox="-12 -12 24 24"><path id="hArrow" d="M0-8 6 6 0 2.500-6 6Z"/></svg><span></span></p></div><div id="hActs"><button id="hPause"></button><button id="hReset"></button><button id="hCourse"></button><button id="hHelp"></button><button id="hExit"></button></div></div>
+<div id="stick" hidden><i></i></div>
+<div id="say" role="status"></div>
+<footer id="foot"><div id="logos" role="group"></div><div id="mine"><span id="osm"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></span><span id="sim" hidden></span><button id="own"></button></div></footer>
+
+<div id="veil"><canvas id="ink"></canvas><div id="intro"><h2>Tirana</h2><p id="iText"></p></div></div>
+<script src="core.js"></script><script src="data/cover.js"></script><script src="cover.js"></script>
+<script src="config.js"></script><script src="data.js"></script><script src="flows.js"></script><script src="extra.js"></script><script src="earcut.js"></script><script src="build.js"></script><script src="brain.js"></script>
+<script src="toy.js"></script><script src="solid.js"></script><script src="camera.js"></script><script src="traffic.js"></script><script src="flight.js"></script><script src="plan.js"></script><script src="places.js"></script><script src="sunpath.js"></script><script src="fleet.js"></script><script src="marks.js"></script><script src="real.js"></script><script src="app.js"></script>
+</body></html>
