@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="sq"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Metropolis V2: Tirana in 3D</title>
+<meta name="description" content="The real Tirana in 3D, in any light: sunrise to midnight, with buses on the timetable and traffic in the streets.">
+<meta name="theme-color" content="#da1a20">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/Widgets/widgets.css">
+<link rel="stylesheet" href="style.css"></head>
+<body class="closed">
+<main><div id="globe"></div><div id="hand" tabindex="0"></div><div id="names"></div><svg id="path" hidden></svg></main>
+<div id="shade" aria-hidden="true"></div>
+
+<header><h1><button id="mark">Metropolis</button></h1><span id="note"></span><button id="lang"></button></header>
+
+<section id="title" aria-live="polite"><h2 id="tName"></h2><p id="tText"></p><div id="tActs"></div></section>
+
+<section id="clock"><b></b><span></span></section>
+
+<div id="sheet" hidden><div id="sheetIn"></div></div>
+<nav id="dock">
+ <button data-go="places"><svg viewBox="0 0 24 24"><path d="M12 21.5s7-6.6 7-12a7 7 0 1 0-14 0c0 5.400 7 12 7 12Z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span></span></button>
+ <button data-go="light"><svg viewBox="0 0 24 24"><path d="M2 18.500h20M5 18.500a7 7 0 0 1 14 0M12 4.500v3M4.600 8.600l2 2M19.400 8.600l-2 2"/></svg><span></span></button>
+ <button data-go="buses"><svg viewBox="0 0 24 24"><path d="M5 17.500V6.500A2.500 2.500 0 0 1 7.500 4h9A2.500 2.500 0 0 1 19 6.500v11ZM5 12h14M8 17.500V20m8-2.500V20"/><path d="M8.500 14.800h.01M15.500 14.800h.01"/></svg><span></span></button>
+ <button data-go="fly"><svg viewBox="0 0 24 24"><path d="M12 2.500c1 0 1.500 1.500 1.500 3.500v3l8 4.500v2l-8-2.300v4.300l2.500 2v1.500l-4-1.100-4 1.100V19.500l2.500-2v-4.300l-8 2.300v-2l8-4.500V6c0-2 .5-3.500 1.500-3.500Z"/></svg><span></span></button>
+ <button data-go="tour"><svg viewBox="0 0 24 24"><path d="M8 5.200v13.600L19 12Z"/></svg><span></span></button>
+</nav>
+<div id="turn"><button id="north"><svg viewBox="-16 -16 32 32"><g id="needle"><path class="n" d="M0-11 4 0H-4Z"/><path class="s" d="M0 11 4 0H-4Z"/></g></svg></button><button id="tilt"></button></div>
+
+<div id="hud" hidden><p><b id="hSpeed"></b><i>km/h</i></p><p><b id="hUp"></b><i>m</i></p><p id="hNear"></p><button id="hExit"></button></div>
+<div id="stick" hidden><i></i></div>
+
+<div id="foot"><div id="logos"></div><p id="own"></p></div>
+
+<div id="veil"><canvas id="ink"></canvas><div id="intro"><h2>Tirana</h2><p id="iText"></p><div id="setup" hidden></div></div></div>
+<script src="data/cover.js"></script><script src="js/cover.js"></script>
+
+<script src="config.js"></script>
+<script>if (location.protocol === 'file:') document.write('<script src="js/disk.js"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/Cesium.js"></script>
+<script src="js/places.js"></script><script src="js/city.js"></script><script src="js/director.js"></script><script src="js/sun.js"></script><script src="js/fleet.js"></script><script src="js/life.js"></script><script src="js/app.js"></script>
+</body></html>
