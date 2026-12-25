@@ -107,7 +107,7 @@
   }
 
   /* ------------------------------------------------ places */
-  const placeView = (p) => { const [e, n] = toLocal(p.x, p.z), [h, pitch, d, up] = p.v, tall = innerWidth < innerHeight, D = d * (tall ? 1.45 : 1), low = tall ? D * 0.17 : 0; return { e: e - Math.sin(h * R) * low, n: n - Math.cos(h * R) * low, u: up * 0.5, h, p: pitch, d: D } }
+  const placeView = (p) => { const [e, n] = toLocal(p.x, p.z), [h, pitch, d, up] = p.v, tall = innerWidth < innerHeight, D = d * (tall ? 1.45 : 1), low = tall && small() ? D * 0.17 : 0, side = small() ? 0 : Math.min(240, innerWidth * 0.18) * 2 * D * toy.ky / toy.h; /* the page stands on the right, so the place moves to the left */ return { e: e - Math.sin(h * R) * low + Math.cos(h * R) * side, n: n - Math.cos(h * R) * low - Math.sin(h * R) * side, u: up * 0.5, h, p: pitch, d: D } }
   let trail = [], came = null
   // how: 'list' from the list of places, 'back' while going back, or nothing
   async function visit(p, how) {
@@ -608,7 +608,7 @@
     if (code?.view) { live = false; day = code.view.day }
     apply()
     setTime(code?.view ? code.view.m : live ? now : set - 100)
-    const start = code?.view || { ...placeView(PLACES[0]), d: innerWidth < innerHeight ? 1150 : 820, p: -31 }
+    const start = code?.view || { e: -40, n: 80, h: 12, d: innerWidth < innerHeight ? 1150 : 820, p: -31 }
     cam.set({ e: start.e, n: start.n, u: 0, h: start.h, p: start.p, d: start.d }); cam.update(0.016)
     while (!toy.linked()) await new Promise((ok) => setTimeout(ok, 40))
     ready = MT.ready = true

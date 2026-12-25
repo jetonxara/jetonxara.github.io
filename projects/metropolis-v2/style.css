@@ -68,6 +68,7 @@ form.key{display:flex;gap:8px;margin-top:12px}form.key input{flex:1;min-width:0;
 #path text{fill:#fff;font:720 15px Mona,sans-serif;text-anchor:middle;paint-order:stroke;stroke:rgba(var(--shade),.8);stroke-width:4px;stroke-linejoin:round;transition:opacity .2s}.sun{pointer-events:auto;cursor:grab;outline:0;touch-action:none}.held .sun{cursor:grabbing}.reach{fill:transparent}.halo{fill:#ffc83d;fill-opacity:.36;transition:r .2s}.core{fill:#ffc83d;stroke:#fff;stroke-width:3.500}.sun.down .core{fill:#e6ebff}.sun.down .halo{fill:#b4c2ff}.sun:hover .halo,.held .halo{r:33px}
 #clock{position:fixed;left:24px;top:84px;color:#fff;z-index:3;pointer-events:none;display:none}.sunny #clock{display:block}#clock b{display:block;font-size:clamp(60px,9vw,128px);line-height:.86;font-weight:820;font-stretch:118%;letter-spacing:-.05em;margin-left:-.03em;;text-shadow:0 2px 26px rgba(var(--shade),.5)}#clock span{display:block;margin-top:12px;font-size:16px;font-weight:620;text-shadow:0 1px 8px rgba(var(--shade),.85)}
 
+@media(max-width:1400px){#info{max-height:calc(100dvh - var(--foot) - 180px)}}
 @media(max-width:1200px){#title{bottom:calc(var(--foot) + 88px)}}
 @media(max-width:860px){
  header{padding-inline:12px;grid-template-columns:auto 1fr auto;gap:8px}#mark{font-size:16px}#mode{justify-self:center}#mode button{padding:0 11px;font-size:14px}#mode button[data-mode=both]{padding:0 7px}#right{gap:0}#note{display:none}#lang{min-width:36px}
