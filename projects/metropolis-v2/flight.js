@@ -11,7 +11,8 @@
       const n = this.cam.now, a = (90 - n.h) * R, d = clamp(n.d * 0.35, 60, 420), eye = this.cam.eye, f = [Math.sin(n.h * R), Math.cos(n.h * R)]
       this.saved = { ...this.cam.goal, u: 0, roll: 0 }; this.fov0 = this.toy.fov
       this.on = true; this.paused = false
-      this.home = { e: clamp(eye[0] + f[0] * d, -5400, 5400), n: clamp(eye[1] + f[1] * d, -4600, 4600), u: clamp(eye[2] * 0.72, 120, 460), a, climb: 0, bank: 0, v: 50, goal: 55 }
+      this.home = { e: clamp(eye[0] + f[0] * d, -4600, 4600), n: clamp(eye[1] + f[1] * d, -3900, 3900), u: 0, a, climb: 0, bank: 0, v: 50, goal: 55 }
+      this.home.u = this.cam.land(this.home.e, this.home.n) + clamp((eye[2] - this.cam.land(n.e, n.n)) * 0.72, 120, 460)
       this.under = AHEAD.map(() => 0); this.eyeFloor = 0; this.turnNow = 0
       this.eye = [...eye]; this.view = { h: n.h, p: n.p, roll: 0 }
       this.begin({ eye: [...eye], h: n.h, p: n.p })
@@ -28,9 +29,9 @@
     stop() {
       const { eye, view } = this, f = [Math.sin(view.h * R) * Math.cos(view.p * R), Math.cos(view.h * R) * Math.cos(view.p * R), Math.sin(view.p * R)], d = 300
       this.on = false; this.cam.locked = false; this.toy.flying = false; this.toy.put('plane', []); this.toy.put('ring', []); this.toy.smoke.n = 0; this.stick = [0, 0]
-      this.cam.set({ e: eye[0] + f[0] * d, n: eye[1] + f[1] * d, u: eye[2] + f[2] * d, h: view.h, p: view.p, d, roll: view.roll }); this.cam.back(this.saved)
+      this.cam.set({ e: eye[0] + f[0] * d, n: eye[1] + f[1] * d, u: eye[2] + f[2] * d - this.cam.land(eye[0] + f[0] * d, eye[1] + f[1] * d), h: view.h, p: view.p, d, roll: view.roll }); this.cam.lift = 0; this.cam.back(this.saved)
     }
-    floorAt(e, n) { return this.solid.roof(e, n) }
+    floorAt(e, n) { return this.solid.roof(e, n) + this.cam.land(e, n) }
     update(dt) {
       const s = this.s, k = (...c) => (c.some((x) => this.keys.has(x)) ? 1 : 0)
       const turn = clamp(k('ArrowRight', 'KeyD') - k('ArrowLeft', 'KeyA') + this.stick[0], -1, 1), pull = clamp(k('ArrowUp', 'KeyW') - k('ArrowDown', 'KeyS') - this.stick[1], -1, 1), boost = k('ShiftLeft', 'ShiftRight') || this.boost ? 1 : 0
@@ -38,14 +39,13 @@
       const T = this.paused ? 0 : dt, soft = (x) => x * (0.35 + 0.65 * Math.abs(x)) // small movements stay small
       // The hand moves first, then the wing, then the way. Three soft steps make it feel like weight
       this.in[0] += (turn - this.in[0]) * near(dt, 0.16); this.in[1] += (pull - this.in[1]) * near(dt, 0.2)
-      const far = Math.max(Math.abs(s.e) / 6000, Math.abs(s.n) / 5200), home = wrap(Math.atan2(-s.n, -s.e) - s.a); this.edge = far > 1 && Math.abs(home) > 0.5
+      const far = MT.small ? Math.hypot(s.e, s.n) / 2700 : Math.max(Math.abs(s.e) / 5200, Math.abs(s.n) / 4400), home = wrap(Math.atan2(-s.n, -s.e) - s.a); this.edge = far > 1 && Math.abs(home) > 0.5
       const bank = this.edge ? -clamp(home * 1.4, -1, 1) * 0.72 : soft(this.in[0]) * 0.86
       s.bank += (bank - s.bank) * near(T, Math.abs(bank) > Math.abs(s.bank) ? 0.42 : 0.62)
       // What lies ahead: a few points in front, one of them looked at in every picture
       const c0 = Math.cos(s.a), s0 = Math.sin(s.a); if (this.beat) this.turnNow = (this.turnNow + 1) % (AHEAD.length + 1)
       this.beat = !this.beat
-      if (this.real) { if (this.beat) { const i = this.turnNow, q = i < AHEAD.length ? this.real(s.e + c0 * s.v * AHEAD[i], s.n + s0 * s.v * AHEAD[i]) : this.eye && this.real(this.eye[0], this.eye[1]); if (q !== undefined && q !== null) i < AHEAD.length ? (this.under[i] = q) : (this.eyeFloor = q) } }
-      else { AHEAD.forEach((t, i) => (this.under[i] = this.floorAt(s.e + c0 * s.v * t, s.n + s0 * s.v * t))); if (this.eye) this.eyeFloor = this.floorAt(this.eye[0], this.eye[1]) }
+      AHEAD.forEach((t, i) => (this.under[i] = this.floorAt(s.e + c0 * s.v * t, s.n + s0 * s.v * t))); if (this.eye) this.eyeFloor = this.floorAt(this.eye[0], this.eye[1])
       const clear = this.real ? 26 : 16; let need = -1
       AHEAD.forEach((t, i) => { const h = this.under[i] + clear - s.u; if (h > -4) need = Math.max(need, Math.atan2(h, s.v * Math.max(t, 0.6))) })
       const want = Math.max(soft(this.in[1]) * 0.5, need > 0 ? Math.min(need * 1.25, 0.85) : -1), top = clamp((1450 - s.u) / 200, 0, 1)

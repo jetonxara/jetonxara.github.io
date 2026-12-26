@@ -19,7 +19,7 @@
     // The same line once more, faint and never hidden, for streets that stand behind houses. It lies at the height of the junctions
     ghost(name, ids, sig, color, pairs) {
       this.swap(name + '2', () => {
-        const C = Cesium, G = this.land, D = this.D, at = (n) => { G.begin(0); G.until = Infinity; return G.node(n) ?? this.real.base }, list = pairs ? pairs.map(([a, b]) => [[this.plan.spot(a), this.plan.spot(b)], at(a), at(b)]) : (ids || []).slice(0, 160).map((i) => [this.plan.line[i], at(D.linkA[i]), at(D.linkB[i])]), geometryInstances = []
+        const C = Cesium, G = this.land, D = this.D, at = (n) => { G.begin(0); G.until = Infinity; return G.node(n) ?? G.map(D.nodeXY[n] / 5, D.nodeXY[D.nodeXY.length / 2 + n] / 5) }, list = pairs ? pairs.map(([a, b]) => [[this.plan.spot(a), this.plan.spot(b)], at(a), at(b)]) : (ids || []).slice(0, 160).map((i) => [this.plan.line[i], at(D.linkA[i]), at(D.linkB[i])]), geometryInstances = []
         for (const [p, h0, h1] of list) { if (Math.hypot(p[0][0] - p.at(-1)[0], p[0][1] - p.at(-1)[1]) < 1) continue; const lo = Math.min(h0, h1), top = (h) => Math.min(h, lo + 6), n = p.length - 1; geometryInstances.push(new C.GeometryInstance({ geometry: new C.PolylineGeometry({ positions: p.map(([e, m], i) => this.real.earth(e, m, top(h0) + ((top(h1) - top(h0)) * i) / n + 1)), width: 9, arcType: C.ArcType.NONE, vertexFormat: C.PolylineMaterialAppearance.VERTEX_FORMAT }) })) }
         if (!geometryInstances.length) return null
         return new C.Primitive({ geometryInstances, appearance: new C.PolylineMaterialAppearance({ translucent: true, material: C.Material.fromType('Color', { color: C.Color.fromCssColorString(color).withAlpha(0.42) }), renderState: { depthTest: { enabled: false }, depthMask: false, blending: C.BlendingState.ALPHA_BLEND } }), asynchronous: false })
@@ -38,7 +38,7 @@
       this.boxes()
     }
     // How high the land is at the foot of a planned tower: the lowest point around it, so that roofs and trees do not count
-    foot(t) { const k = Math.round(t.e / 6) + ',' + Math.round(t.n / 6), old = this.base.get(k); if (old !== undefined) return old; let h; for (let i = 0; i < 6; i++) { const a = i * 1.257, r = i ? t.w * 0.5 + 9 : 0, v = this.real.height(t.e + Math.cos(a) * r, t.n + Math.sin(a) * r); if (v !== undefined && (h === undefined || v < h)) h = v } if (h !== undefined) this.base.set(k, h); return h ?? this.real.base }
+    foot(t) { const k = Math.round(t.e / 6) + ',' + Math.round(t.n / 6), old = this.base.get(k); if (old !== undefined) return old; let h; for (let i = 0; i < 6; i++) { const a = i * 1.257, r = i ? t.w * 0.5 + 9 : 0, v = this.real.height(t.e + Math.cos(a) * r, t.n + Math.sin(a) * r); if (v !== undefined && (h === undefined || v < h)) h = v } if (h !== undefined) this.base.set(k, h); return h ?? MT.land(t.e, t.n) + this.real.off }
     boxes() {
       const list = this.what?.towers || [], C = Cesium, foot = list.map((t) => this.foot(t))
       this.swap('towers', () => {

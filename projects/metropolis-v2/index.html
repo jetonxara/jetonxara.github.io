@@ -2,15 +2,14 @@
 <html lang="sq"><head><meta charset="utf-8">
 <script>
 // Phone or computer? A computer opens the full city at once. A phone always gets phone.html, which has no
-// 3D graphics: the live city made an iPhone crash
-{const n=navigator,phone=/iPhone|iPad|Android/i.test(n.userAgent)||matchMedia('(pointer: coarse)').matches||/Mac/.test(n.platform)&&n.maxTouchPoints>1,q=location.search
-let closed=0;try{closed=+sessionStorage.getItem('mt2.start')||0}catch{}
-if(phone){location.replace('phone.html'+(closed?'?closed':'')+location.hash);document.write('<!--')}} // the rest of this page is skipped
+// live 3D graphics, because the live city made an iPhone crash
+{const n=navigator,phone=/iPhone|iPad|Android/i.test(n.userAgent)||matchMedia('(pointer: coarse)').matches||/Mac/.test(n.platform)&&n.maxTouchPoints>1
+window.TO_PHONE=phone;if(phone){location.replace('phone.html');document.write('<!--')}} // the rest of this page is skipped, and no 3D file is fetched
 </script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Metropolis V2.1: Tirana në duart e tua</title>
 <meta name="description" content="Tirana in 3D, as a miniature and for real. Close a street and watch the traffic find another way, build a tower, pull the sun, or fly a small red plane.">
 <meta name="theme-color" content="#da1a20">
-<link rel="stylesheet" href="style.css?v=5"></head>
+<link rel="stylesheet" href="style.css?v=8"></head>
 <body class="closed">
 <main><div id="globe"></div><canvas id="city"></canvas><div id="hand" tabindex="0"></div><div id="names"></div><svg id="path" hidden></svg><div id="split" hidden><i></i></div><div id="dots"></div></main>
 <div id="shadeTop" aria-hidden="true"></div>
@@ -26,18 +25,20 @@ if(phone){location.replace('phone.html'+(closed?'?closed':'')+location.hash);doc
 <section id="title" aria-live="polite"><h2 id="tName"></h2><p id="tText"></p><div id="tActs"></div></section>
 <section id="clock"><b></b><span></span></section>
 
-<section id="result" hidden aria-live="polite"><div id="rTop"><div><b id="rBig"></b><span id="rText"></span></div><svg id="rLine" viewBox="0 0 120 44" preserveAspectRatio="none"></svg></div><p id="rDay"></p><ul id="rList"></ul><div id="rTask"></div><div id="rActs"></div></section>
+<section id="result" hidden aria-live="polite"><div id="rTop"><div><b id="rBig"></b><span id="rText"></span></div></div><p id="rDay"></p><ul id="rList"></ul><div id="rActs"></div></section>
 <section id="card" hidden></section>
 <aside id="info" hidden role="dialog" aria-labelledby="iName"></aside>
 <div id="sheet" hidden><div id="sheetIn"></div></div>
 <div id="tools" hidden></div>
 <nav id="dock">
  <button data-go="places"><svg viewBox="0 0 24 24"><path d="M12 21.500s7-6.600 7-12a7 7 0 1 0-14 0c0 5.400 7 12 7 12Z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span></span></button>
+ <button data-go="home"><svg viewBox="0 0 24 24"><path d="M4 11.500 12 4.500l8 7M6.500 9.500V19.500h11V9.500M12 16.300s-2.700-1.600-2.700-3.300a1.400 1.400 0 0 1 2.700-.5 1.400 1.400 0 0 1 2.700.5c0 1.700-2.700 3.300-2.700 3.300Z"/></svg><span></span></button>
+ <button data-go="move"><svg viewBox="0 0 24 24"><path d="M5 5.500c0-1.400 3-2 7-2s7 .6 7 2V17H5ZM5 11.500h14M8 17v2.500M16 17v2.500M8.200 14.300h.1M15.700 14.300h.1"/></svg><span></span></button>
  <button data-go="light"><svg viewBox="0 0 24 24"><path d="M2 18.500h20M5 18.500a7 7 0 0 1 14 0M12 4.500v3M4.600 8.600l2 2M19.400 8.600l-2 2"/></svg><span></span></button>
  <button data-go="change"><svg viewBox="0 0 24 24"><path d="M3 20.500 8.500 3.500M21 20.500 15.500 3.500M12 4v3M12 10.500v3M12 17v3.500"/></svg><span></span></button>
  <button data-go="fly"><svg viewBox="0 0 24 24"><path d="M12 2.500c1 0 1.500 1.500 1.500 3.500v3l8 4.500v2l-8-2.300v4.300l2.500 2v1.500l-4-1.100-4 1.100V19.500l2.500-2v-4.300l-8 2.300v-2l8-4.500V6c0-2 .5-3.500 1.500-3.500Z"/></svg><span></span></button>
 </nav>
-<div id="turn"><button id="north"><svg viewBox="-16 -16 32 32"><g id="needle"><path class="n" d="M0-11 4 0H-4Z"/><path class="s" d="M0 11 4 0H-4Z"/></g></svg></button><button id="tilt"></button><button id="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="minus"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
+<div id="turn"><button id="north"><svg viewBox="-16 -16 32 32"><g id="needle"><path class="n" d="M0-11 4 0H-4Z"/><path class="s" d="M0 11 4 0H-4Z"/></g></svg></button><button id="tilt"></button><button id="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="minus"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="shot"><svg viewBox="0 0 24 24"><path d="M4 8h3.500l1.500-2.500h6L16.500 8H20v11H4Z"/><circle cx="12" cy="13" r="3.200"/></svg></button></div>
 
 <div id="help" hidden></div>
 <div id="hud" hidden role="toolbar"><div id="hData"><button id="hSlow"></button><p><b id="hSpeed"></b><i>km/h</i></p><button id="hFast"></button><p><b id="hUp"></b><i>m</i></p><p id="hRing" hidden><svg viewBox="-12 -12 24 24"><path id="hArrow" d="M0-8 6 6 0 2.500-6 6Z"/></svg><span></span></p></div><div id="hActs"><button id="hPause"></button><button id="hReset"></button><button id="hCourse"></button><button id="hHelp"></button><button id="hExit"></button></div></div>
@@ -46,7 +47,5 @@ if(phone){location.replace('phone.html'+(closed?'?closed':'')+location.hash);doc
 <footer id="foot"><div id="logos" role="group"></div><div id="mine"><span id="osm"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></span><span id="sim" hidden></span><button id="own"></button></div></footer>
 
 <div id="veil"><canvas id="ink"></canvas><div id="intro"><h2>Tirana</h2><p id="iText"></p></div></div>
-<script src="core.js?v=5"></script><script src="data/cover.js?v=5"></script><script src="cover.js?v=5"></script>
-<script src="config.js?v=5"></script><script src="data.js?v=5"></script><script src="flows.js?v=5"></script><script src="extra.js?v=5"></script><script src="earcut.js?v=5"></script><script src="build.js?v=5"></script><script src="brain.js?v=5"></script>
-<script src="toy.js?v=5"></script><script src="solid.js?v=5"></script><script src="camera.js?v=5"></script><script src="traffic.js?v=5"></script><script src="flight.js?v=5"></script><script src="plan.js?v=5"></script><script src="places.js?v=5"></script><script src="sunpath.js?v=5"></script><script src="fleet.js?v=5"></script><script src="marks.js?v=5"></script><script src="real.js?v=5"></script><script src="app.js?v=5"></script>
+<script>if(!window.TO_PHONE)for(const f of ["core.js?v=8","data/cover.js?v=8","cover.js?v=8","config.js?v=8","land.js?v=8","terrain.js?v=8","data.js?v=8","flows.js?v=8","extra.js?v=8","earcut.js?v=8","signs.js?v=8","bridge.js?v=8","street.js?v=8","build.js?v=8","brain.js?v=8","detail.js?v=8","trees.js?v=8","roads3d.js?v=8","toy.js?v=8","solid.js?v=8","camera.js?v=8","busways.js?v=8","traffic.js?v=8","flight.js?v=8","plan.js?v=8","near.js?v=8","weather.js?v=8","places.js?v=8","sunpath.js?v=8","fleet.js?v=8","marks.js?v=8","real.js?v=8","app.js?v=8"]){const s=document.createElement("script");s.src=f;s.async=false;document.body.append(s)}</script>
 </body></html>

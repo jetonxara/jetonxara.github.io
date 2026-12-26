@@ -1,5 +1,5 @@
 // The real city: Google's 3D model of Tirana, streamed while you look, and the light on it.
-// The model is a photograph of one afternoon. The shader below turns it into any hour of the day: it finds out which way every
+// The model is a photograph of one afternoon. It has its own shadows, so none are added. The shader below turns it into any hour of the day: it finds out which way every
 // surface looks, gives it the sun of that hour, and at night lights the windows, using OpenStreetMap outlines to know what is a house.
 // It loads only when the visitor asks for it, and it never replaces the cartoon city
 ;(function () {
@@ -34,6 +34,8 @@ void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial material){
   night+=warm*on*(.42+.75*q);
   vec3 o=mix(day,night,u_night);
   float air=1.-exp(-pow(far*u_air,1.4)); o=mix(o,u_haze,min(air,.94));
+  // Google's sharp pictures end behind the last quarters. Valley mist lies there, and the mountains look out of it
+  vec2 beyond=vec2(max(abs(p.x-500.)-4000.,0.),max(p.y-2600.,0.)+max(-p.y-4100.,0.)); o=mix(o,u_haze*mix(1.,.97,u_night),smoothstep(0.,1700.,length(beyond))*(1.-smoothstep(180.,520.,p.z))*.92);
   material.diffuse=o;
 }`
 
@@ -74,13 +76,6 @@ void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial material){
       scene.preRender.addEventListener(() => this.paint.setUniform('u_toCity', C.Matrix4.multiply(this.toCity, scene.camera.inverseViewMatrix, m)))
       this.sunLight = new C.DirectionalLight({ direction: new C.Cartesian3(0, 0, -1), intensity: 2 })
       scene.light = this.sunLight
-      // One shadow picture instead of four: half the work, and it fits the part of the city in view
-      if (!small) {
-        const s = new C.ShadowMap({ context: scene.context, lightCamera: scene._shadowMapCamera, enabled: false, numberOfCascades: 1, size: 4096, softShadows: true, maximumDistance: 1700, darkness: 0.5 })
-        Object.assign(s._primitiveBias, { depthBias: 0.0012, normalOffsetScale: 1.2, normalShadingSmooth: 0.12, polygonOffsetFactor: 6, polygonOffsetUnits: 14 })
-        s.debugCreateRenderStates?.()
-        scene.shadowMap = s
-      }
       C.RequestScheduler.maximumRequests = small ? 28 : 60
       C.RequestScheduler.requestsByServer['tile.googleapis.com:443'] = small ? 14 : 28
       await this.stream()
@@ -92,11 +87,22 @@ void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial material){
     // requests that fell out of view are dropped by Cesium. Nothing is fetched in advance or stored by us
     async stream() {
       const C = Cesium, { scene, small } = this, MB = 1048576
-      const tiles = await (MT.stub ? MT.stub(scene, this) : C.createGooglePhotorealistic3DTileset({ onlyUsingWithGoogleGeocoder: true }, { maximumScreenSpaceError: this.detail(), skipLevelOfDetail: false, loadSiblings: false, dynamicScreenSpaceError: true, dynamicScreenSpaceErrorDensity: 6e-4, dynamicScreenSpaceErrorFactor: 24, dynamicScreenSpaceErrorHeightFalloff: 0.25, foveatedScreenSpaceError: false, foveatedTimeDelay: 0, progressiveResolutionHeightFraction: 0.35, cullRequestsWhileMoving: true, cullRequestsWhileMovingMultiplier: 30, cacheBytes: (small ? 340 : 1200) * MB, maximumCacheOverflowBytes: (small ? 220 : 700) * MB, showCreditsOnScreen: true, customShader: this.paint }))
+      const tiles = await (MT.stub ? MT.stub(scene, this) : C.createGooglePhotorealistic3DTileset({ onlyUsingWithGoogleGeocoder: true }, { maximumScreenSpaceError: this.detail(), skipLevelOfDetail: false, loadSiblings: false, dynamicScreenSpaceError: true, dynamicScreenSpaceErrorDensity: 1e-3, dynamicScreenSpaceErrorFactor: 24, dynamicScreenSpaceErrorHeightFalloff: 0.25, foveatedScreenSpaceError: false, foveatedTimeDelay: 0, progressiveResolutionHeightFraction: 0.35, cullRequestsWhileMoving: true, cullRequestsWhileMovingMultiplier: 30, cacheBytes: (small ? 340 : 1200) * MB, maximumCacheOverflowBytes: (small ? 220 : 700) * MB, showCreditsOnScreen: true, customShader: this.paint }))
       this.waiting = 0; this.failed = 0; this.tiles = tiles
       tiles.loadProgress?.addEventListener((a, b) => (this.waiting = a + b))
       tiles.tileFailed?.addEventListener((e) => { this.failed++; this.lastFail = String(e?.message || '') })
+      this.unlock(tiles)
       scene.primitives.add(tiles)
+    }
+    // Two gaps in how Cesium walks through Google's model, found on the real tiles of Tirana. A tile that is empty but has finer tiles
+    // below it stops all its neighbours from getting sharp: such a tile is always walked through. And a very coarse tile whose finer
+    // tiles all lie outside the picture is drawn as a blurred plate: it is left out
+    unlock(tiles) {
+      if (!tiles.tileLoad || !tiles.tileVisible) return
+      const open = (root) => { const all = [root]; while (all.length) { const q = all.pop(); for (const k of q.children) all.push(k); if (q.hasEmptyContent && q.children.length && q.parent) q.geometricError = Math.max(q.geometricError, 1e6) } }
+      if (tiles.root) open(tiles.root)
+      tiles.tileLoad.addEventListener((q) => { if (!q.hasRenderableContent) open(q) })
+      tiles.tileVisible.addEventListener((q) => { const m = q.content?._model; if (!m) return; const plate = q._screenSpaceError > tiles.maximumScreenSpaceError * 3 && q.children.length > 0 && q.children.every((k) => !k._visible && (k.contentReady || k.hasEmptyContent)); if (m.show === plate) m.show = !plate })
     }
     // Start the stream again after the connection was lost
     async again() { const old = this.tiles; await this.stream(); this.scene.primitives.remove(old); if (this.minutes >= 0) this.setTime(this.minutes) }
@@ -104,21 +110,23 @@ void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial material){
     look(eye, h, p, roll, fov) {
       const C = Cesium, r = Math.PI / 180, cam = this.scene.camera
       cam.frustum.fov = fov * r
-      this.at = [eye[0], eye[1], eye[2] + this.base + this.lift]
+      this.at = eye
       cam.setView({ destination: this.earth(...this.at), orientation: { heading: h * r, pitch: p * r, roll: roll * r } })
       // The sky is a plain colour behind the city, so no planet edge can ever show through
       const key = Math.round(p * 4) + ',' + Math.round(roll * 2) + ',' + Math.round(this.minutes)
       if (key !== this.skyDrawn) { this.skyDrawn = key; const k = innerHeight / 2 / Math.tan(fov * r / 2) * Math.max(innerWidth, innerHeight) / innerHeight, y = innerHeight / 2 - Math.tan(-p * r) * k, rgb = (c) => 'rgb(' + c.map((v) => Math.round(clamp(v, 0, 1) * 255)).join(',') + ')'; this.box.style.background = 'linear-gradient(' + (180 + roll).toFixed(1) + 'deg,' + rgb(this.skyTop) + ' ' + Math.round(y - 520) + 'px,' + rgb(this.haze) + ' ' + Math.round(y) + 'px)' }
     }
-    // Follows the land slowly, and never while the view turns or tilts. That was what made the picture jump
-    base = 0; lift = 0
-    follow(dt, now, busy, flying) {
+    // The camera takes the height of the land from our own map. The only thing to learn from Google's model is the difference between
+    // the two at the square, a wide open place without roofs. It is measured before the visitor sees the picture and then only
+    // corrected by a hair, so the ground never moves
+    // Measured against Google's model at 34 places on 26 December 2026: it lies 2.4 m lower than our map, most places within 5 m of that
+    off = -2.4
+    settle(dt, flying) {
       if (!!this.flying !== !!flying) { this.flying = flying; this.fit() }
       this.tick = (this.tick || 0) + 1
-      if (this.tick % 10 === 0) { const g = this.height(now.e, now.n); if (g !== undefined && !flying) { this.want = this.want === undefined ? g : Math.min(g, this.want + 9); if (!this.known) { this.known = true; this.base = g } } }
-      if (this.tick % 10 === 5 && this.at) { const g = this.height(this.at[0], this.at[1]); if (g !== undefined) this.floor = g }
-      const k = 1 - Math.exp(-dt * (busy ? 0.5 : 1.6)); if (this.want !== undefined) this.base += (this.want - this.base) * k
-      const need = this.at && !flying ? Math.max(0, (this.floor ?? -99) + 12 - (this.at[2] - this.lift)) : 0; this.lift += (need - this.lift) * (1 - Math.exp(-dt * 2.5))
+      if (this.tick % 20 === 0) { const h = []; for (const [e, n] of [[0, 0], [-25, 12], [22, 18], [-18, -22], [30, -14], [5, 34], [-34, -4]]) { const v = this.height(e, n); if (v !== undefined) h.push(v - MT.land(e, n)) } if (h.length > 3) { h.sort((a, b) => a - b); this.aim = clamp(h[h.length >> 1], -4.4, -0.4); if (!this.known) { this.known = true; this.off = this.aim } } else if (this.tick > 500) this.known = true }
+      if (this.aim !== undefined) this.off += clamp(this.aim - this.off, -0.4 * dt, 0.4 * dt)
+      return true
     }
     // How heavy the picture may be: 0 is best. app.js goes up a step when the computer is slow and back down when it is not. The model
     // itself loses little: at most a third
@@ -129,15 +137,16 @@ void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial material){
       if (this.tiles?.maximumScreenSpaceError) this.tiles.maximumScreenSpaceError = this.detail()
     }
     detail() { return (this.small ? 18 : clamp(innerHeight * devicePixelRatio * this.viewer.resolutionScale / 85, 11, 15)) * [1, 1, 1.15, 1.3][this.ease] * (this.flying ? 1.25 : 1) }
-    // The nearer the camera, the smaller and sharper the shaded area
-    reach(d) { const v = clamp(d * 2.7, 800, 4200), s = this.scene.shadowMap; if (Math.abs(s.maximumDistance - v) > v * 0.12) s.maximumDistance = v }
     earth(e, n, u) { return Cesium.Matrix4.multiplyByPoint(this.toEarth, new Cesium.Cartesian3(e, n, u), new Cesium.Cartesian3()) }
     // The point of the model under the finger: [east, north, up] or nothing
     pick(x, y) { try { const C = Cesium, p = this.scene.pickPosition(new C.Cartesian2(x, y)); if (!p) return null; const q = C.Matrix4.multiplyByPoint(this.toCity, p, new C.Cartesian3()); return Math.hypot(q.x, q.y) < 40000 ? [q.x, q.y, q.z] : null } catch { return null } }
     // How high the model is here, in metres above our zero. Only what is loaded right now can answer
     height(e, n) {
       const c = Cesium.Cartographic.fromCartesian(this.earth(e, n, 0)), h = this.tiles.getHeight(c, this.scene)
-      return h === undefined ? undefined : h - H0 - (e * e + n * n) / 12742000
+      if (h === undefined) return
+      const v = h - H0 - (e * e + n * n) / 12742000
+      // While the model is still coarse it can answer with 17 km below the ground. Such an answer is none
+      return Math.abs(v - MT.land(e, n)) > 160 ? undefined : v
     }
     setTime(minutes) {
       minutes = ((minutes % 1440) + 1440) % 1440
@@ -153,17 +162,13 @@ void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial material){
       u.setUniform('u_shade', V(L([0.42, 0.42, 0.62], [0.60, 0.61, 0.76], glow)))
       const day = L([0.74, 0.83, 0.92], [0.94, 0.71, 0.52], step(16, 3, up)), eve = L(day, [0.40, 0.33, 0.46], step(3, -4, up)), haze = L(eve, [0.016, 0.023, 0.050], step(-3, -10, up))
       u.setUniform('u_haze', V(haze))
-      u.setUniform('u_air', mix(0.00005, 0.000085, Math.max(low, night)))
+      u.setUniform('u_air', mix(0.000088, 0.00013, Math.max(low, night)))
       this.haze = haze
       this.night = night
       this.low = low
       this.sun = up
       this.sunVector = S
       this.sunLight.direction = C.Cartesian3.negate(C.Matrix4.multiplyByPointAsVector(this.toEarth, S, new C.Cartesian3()), new C.Cartesian3())
-      const shade = this.scene.shadowMap, on = !this.small && !this.plain && this.ease < 2 && up > -0.5
-      shade.enabled = on
-      this.tiles.shadows = on ? C.ShadowMode.ENABLED : C.ShadowMode.DISABLED
-      shade.darkness = mix(1, mix(0.78, 0.5, low), clamp((up + 0.5) / 3, 0, 1))
       const d = new Date()
       d.setUTCHours(0, 0, 0, 0)
       const zone = this.day === undefined ? MT.zone : this.day > 86 && this.day < 299 ? 2 : 1
@@ -179,7 +184,8 @@ void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial material){
   class Ground {
     constructor(city, D) { this.city = city; this.D = D; this.nodes = new Map(); this.cells = new Map(); this.t = D.nodeXY.length / 2 }
     begin(d) { this.d = d; this.budget = 6; this.until = performance.now() + 2.5 }
-    ask(e, n) { if (this.budget <= 0 || performance.now() > this.until) return; this.budget--; return this.city.height(e, n) }
+    ask(e, n) { if (this.budget <= 0 || performance.now() > this.until) return; this.budget--; const v = this.city.height(e, n), m = this.map(e, n); return v === undefined ? undefined : Math.abs(v - m) > 16 ? m : v }
+    map(e, n) { return MT.land(e, n) + this.city.off }
     node(i) { let h = this.nodes.get(i); if (!h || this.d < h.d * 0.45) { const v = this.ask(this.D.nodeXY[i] / 5, this.D.nodeXY[this.t + i] / 5); if (v !== undefined) this.nodes.set(i, (h = { h: v, d: this.d })) } return h?.h }
     way(w, s) { const a = this.node(w.from), b = this.node(w.to); if (a === undefined && b === undefined) return; const p = a ?? b, q = b ?? a, lo = Math.min(p, q), roof = (v) => Math.min(v, lo + 1 + w.len * 0.07); return roof(p) + (roof(q) - roof(p)) * clamp(s / w.len, 0, 1) }
     // The road height from its two ends, corrected by what lies right below: hills yes, trees, roofs and bridges above no

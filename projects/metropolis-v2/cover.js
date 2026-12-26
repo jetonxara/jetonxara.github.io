@@ -75,7 +75,7 @@ void main(){ float d=front-t; if(d<0.)discard; float edge=clamp(kind+.75-abs(s),
       return new Float32Array([r[0] * a, t[0] * b, 0, f[0], r[1] * a, t[1] * b, 0, f[1], r[2] * a, t[2] * b, 0, f[2], -D(r) * a, -D(t) * b, 0, -D(f)])
     }
     draw() {
-      const { gl, canvas: c } = this, k = Math.min(devicePixelRatio, 2), w = Math.round(innerWidth * k), h = Math.round(innerHeight * k), age = (performance.now() - this.born) / 1000
+      const { gl, canvas: c } = this, k = Math.min(devicePixelRatio, MT.small ? 1.5 : 2), w = Math.round(innerWidth * k), h = Math.round(innerHeight * k), age = (performance.now() - this.born) / 1000
       if (c.width !== w || c.height !== h) { c.width = w; c.height = h }
       // The first streets come at once. How far the drawing gets after that follows the real loading
       const goal = this.calm || this.full ? 1 : Math.min(soft(clamp(age / 6.5, 0, 1)) * 0.94 + 0.06 * clamp(age / 0.6, 0, 1), mix(0.5, 1, this.load))
@@ -88,7 +88,7 @@ void main(){ float d=front-t; if(d<0.)discard; float edge=clamp(kind+.75-abs(s),
         const q = clamp((performance.now() - this.leaving.at) / this.leaving.ms, 0, 1), m = soft(clamp(q / 0.72, 0, 1)), b = this.leaving.view()
         s = { e: mix(s.e, b.e, m), n: mix(s.n, b.n, m), u: b.u * m, h: b.h * m, p: mix(s.p, b.p, m), d: Math.exp(mix(Math.log(s.d), Math.log(b.d), m)) }
         this.red = 1 - soft(clamp((q - 0.42) / 0.34, 0, 1)); this.white = clamp((q - 0.4) / 0.22, 0, 1); this.fade = 1 - soft(clamp((q - 0.72) / 0.28, 0, 1)); this.front = 14000
-        if (q === 1) { this.alive = false; c.remove(); this.leaving.done() }
+        if (q === 1) { this.close(); this.leaving.done() }
       }
       document.getElementById('veil')?.classList.add('inked')
       const a = this.red
@@ -99,7 +99,9 @@ void main(){ float d=front-t; if(d<0.)discard; float edge=clamp(kind+.75-abs(s),
       gl.uniformMatrix4fv(this.u.M, false, this.matrix(s, w, h)); gl.uniform2f(this.u.size, w, h); gl.uniform1f(this.u.front, this.front); gl.uniform1f(this.u.dot1, this.dot1); gl.uniform1f(this.u.fade, this.fade); gl.uniform1f(this.u.thin, 1 - 0.68 * this.white); gl.blendEquation(this.red < 0.01 ? gl.MAX : gl.FUNC_ADD); gl.uniform1f(this.u.white, this.white)
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.count)
     }
-    leave(view) { return new Promise((done) => { if (!this.count || this.calm) { this.alive = false; this.canvas.remove(); return done() } this.leaving = { at: performance.now(), ms: 3000, view, done } }) }
+    close() { this.alive = false; this.canvas.remove(); this.gl?.getExtension('WEBGL_lose_context')?.loseContext(); this.canvas.width = this.canvas.height = 1; window.STREETS = null }
+    leave(view) { return new Promise((done) => { if (!this.count || this.calm) { this.close(); return done() } this.leaving = { at: performance.now(), ms: 3000, view, done } }) }
   }
-  MT.cover = new Cover(document.getElementById('ink'))
+  // A phone opens with a plain red page: a second graphics canvas would cost it too much
+  if (MT.small) window.STREETS = null; else MT.cover = new Cover(document.getElementById('ink'))
 })()

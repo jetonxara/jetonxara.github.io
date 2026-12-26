@@ -38,15 +38,15 @@
       }
       return { plan: p, view }
     }
-    // Three tasks for a mayor. Limits come from runs of the traffic model at 8:12 in the morning (test/tasks.cjs)
-    const square = () => { const o = []; for (let i = 0; i < L; i++) if (['Sheshi Skënderbej', 'Bulevardi Dëshmorët e Kombit'].includes(name(i)) && middle(i)[1] > -560) o.push(i); return o }
-    const named = (s) => [...Array(L).keys()].filter((i) => name(i) === s)
-    const tasks = [
-      { id: 'centre', shut: square, moves: 4, stars: [2.0, 1.4, 0.9], at: { e: 30, n: -300, d: 2600, p: -52, h: 0 } },
-      { id: 'three', shut: () => [], moves: 3, stars: [-0.5, -0.9, -1.15], at: { e: -900, n: -100, d: 5200, p: -58, h: 0 } },
-      { id: 'durres', shut: () => named('Rruga e Durrësit'), moves: 3, stars: [0.6, 0.1, -0.25], at: { e: -760, n: 420, d: 2600, p: -50, h: -40 } },
-    ]
-    return { L, N, line, len, name, middle, way, gap, stretch, street, nearest, node, spot, write, read, tasks }
+    // The fastest way by car, with the times of the traffic model: { time in seconds, len in metres, links }
+    function route(a, b, time) {
+      const best = new Float64Array(N).fill(1e9), via = new Int32Array(N).fill(-1), heap = [[0, a]], push = (v) => { heap.push(v); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p } }, pop = () => { const t = heap[0], l = heap.pop(); if (heap.length) { heap[0] = l; let i = 0; for (;;) { let m = i; for (const c of [2 * i + 1, 2 * i + 2]) if (c < heap.length && heap[c][0] < heap[m][0]) m = c; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m } } return t }
+      best[a] = 0
+      while (heap.length) { const [t, n] = pop(); if (n === b) break; if (t > best[n]) continue; for (const i of touch[n]) for (const k of [0, 1]) { const from = k ? D.linkB[i] : D.linkA[i], to = k ? D.linkA[i] : D.linkB[i]; if (from !== n || !(k ? D.linkL[i] >> 4 : D.linkL[i] & 15)) continue; const s = time[2 * i + k]; if (!(s < 1e5)) continue; const v = t + s; if (v < best[to]) { best[to] = v; via[to] = 2 * i + k; push([v, to]) } } }
+      if (best[b] > 1e8) return null
+      const links = []; let l = 0, n = b; while (n !== a) { const m = via[n], i = m >> 1; links.unshift(i); l += len[i]; n = m & 1 ? D.linkB[i] : D.linkA[i] } return { time: best[b], len: l, links }
+    }
+    return { L, N, line, len, name, middle, way, gap, stretch, street, nearest, node, spot, write, read, route }
   }
   if (typeof module !== 'undefined') module.exports = makePlan; else (root.MT ||= {}).makePlan = makePlan
 })(typeof window !== 'undefined' ? window : globalThis)

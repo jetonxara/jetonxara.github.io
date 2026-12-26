@@ -71,6 +71,12 @@ h2 { font-size: clamp(2rem, 4.5vw, 3.5rem); line-height: 1.05; letter-spacing: -
 .shots img { display: block; width: 100%; height: auto; }
 .shots .phone { position: absolute; left: -2.5rem; bottom: 0; width: 21%; border: 6px solid var(--fg); border-radius: 1.3rem; }
 
+.more { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem clamp(1rem, 2vw, 1.75rem); padding-right: var(--edge); }
+.more figure { margin: 0; }
+.more img { display: block; width: 100%; height: auto; }
+.more figcaption { margin-top: .6rem; }
+.more p { grid-column: 1 / -1; font-size: .9rem; max-width: none; }
+
 /* Background */
 .cols { display: grid; grid-template-columns: 7fr 5fr; gap: 3rem clamp(2rem, 7vw, 7rem); }
 dl div { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; padding: .9rem 0; border-bottom: 1px solid var(--sky); }
@@ -90,6 +96,7 @@ button:hover { background: #004A80; }
   .cols, .project { grid-template-columns: 1fr; }
   .project { padding-right: var(--edge); }
   .shots { padding: 0 0 2.5rem 1.5rem; margin-right: calc(var(--edge) * -1); }
+  .more { grid-template-columns: 1fr; padding-right: 0; }
   .shots .phone { left: 0; width: 27%; border-width: 4px; border-radius: .8rem; }
   .hero { height: 30rem; }
   .headline { font-size: 21vw; margin-top: .5rem; }
@@ -188,14 +195,20 @@ button:hover { background: #004A80; }
   <section class="project" style="--bg:#190508; --fg:#FFE6E1">
     <div>
       <h3>Metropolis V2</h3>
-      <p>Tirana as a detailed 3D miniature you can change. Close a street and the simulated traffic learns new ways day by day. Add a tower and see which houses lose their sun.</p>
-      <p>The streets and building outlines come from open map data, and the engine that draws them is written from zero. Fourteen landmarks have their own page in Albanian and English, and you can fly over it all.</p>
+      <p>Tirana as a detailed 3D miniature that helps you decide. Where would you live? Tap a building to see the bus, shops and schools within walking distance, the sun it gets and how noisy its street should be, then compare homes.</p>
+      <p>Close a street and the simulated traffic learns new ways day by day. Ride a bus, fly over the city, or add a tower and see which houses lose their sun. The map data is open, the engine that draws it is written from zero, and the trees and towers are modelled in Blender.</p>
       <p>With a free Cesium key you can switch to Google's real 3D city and keep your changes.</p>
       <a class="open" href="projects/metropolis-v2/index.html">Open Metropolis V2</a>
     </div>
     <div class="shots">
       <img src="images/metropolis-v2.jpg" width="1366" height="768" loading="lazy" alt="Metropolis V2 on a laptop: Skanderbeg Square and the centre of Tirana as a 3D miniature">
       <img class="phone" src="images/metropolis-v2-phone.jpg" width="390" height="844" loading="lazy" alt="Metropolis V2 on a phone: the centre of Tirana from above">
+    </div>
+    <div class="more">
+      <figure><img src="images/metropolis-v2-live.jpg" width="1366" height="768" loading="lazy" alt="A map of Tirana that turns green where a home would be quiet and close to buses and shops"><figcaption>Where would you live?</figcaption></figure>
+      <figure><img src="images/metropolis-v2-street.jpg" width="1366" height="768" loading="lazy" alt="Cars and a bus at the junction where the main boulevard crosses the Lana"><figcaption>The main boulevard at the Lana</figcaption></figure>
+      <figure><img src="images/metropolis-v2-night.jpg" width="1366" height="768" loading="lazy" alt="Skanderbeg Square at night with lit windows and street lamps"><figcaption>Skanderbeg Square at night</figcaption></figure>
+      <p>Map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>
     </div>
   </section>
 
@@ -207,8 +220,8 @@ button:hover { background: #004A80; }
       <a class="open" href="projects/metropolis/index.html">Open Metropolis</a>
     </div>
     <div class="shots">
-      <img src="images/metropolis.jpg" width="1366" height="768" loading="lazy" alt="Metropolis on a laptop: driving a red sports car through a street in Tirana">
-      <img class="phone" src="images/metropolis-phone.jpg" width="390" height="844" loading="lazy" alt="Metropolis on a phone: driving at night on Rruga Dëshmorët e 4 Shkurtit">
+      <img src="images/metropolis.jpg" width="1366" height="768" loading="lazy" alt="Metropolis on a laptop: driving a red sports car down the main boulevard of Tirana at night">
+      <img class="phone" src="images/metropolis-phone.jpg" width="390" height="844" loading="lazy" alt="Metropolis on a phone: the streets around the Pyramid of Tirana from above">
     </div>
   </section>
 

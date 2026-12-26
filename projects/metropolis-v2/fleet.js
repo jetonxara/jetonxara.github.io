@@ -23,9 +23,9 @@
       for (const s of [-1, 1]) { box(2.0, 0.56, s * 0.62 - 0.17, 2.17, 0.7, s * 0.62 + 0.17, 3); box(-2.21, 0.64, s * 0.64 - 0.16, -2.04, 0.78, s * 0.64 + 0.16, 4); for (const x of [-1.34, 1.36]) round(x, 0.32, s > 0 ? 0.66 : -0.92, s > 0 ? 0.92 : -0.66, 2) }
     }
     if (kind === 'bus') {
-      slab([[-6, 0.36], [-6.02, 1.15], [6.0, 1.15], [6.06, 0.36]], 1.27, 1.27, 0, 0); slab([[-5.98, 1.15], [-5.94, 2.5], [5.8, 2.5], [5.98, 1.15]], 1.25, 1.22, 6, 6); slab([[-5.98, 2.5], [-5.9, 3.02], [5.6, 3.02], [5.8, 2.5]], 1.27, 1.2, [0, 5, 0, 0], 0)
+      slab([[-6, 0.3], [-6.01, 0.72], [6.03, 0.72], [6.06, 0.3]], 1.27, 1.27, 11, 11); slab([[-6.01, 0.72], [-6.02, 1.15], [6.0, 1.15], [6.03, 0.72]], 1.27, 1.27, 10, 10); slab([[-5.98, 1.15], [-5.94, 2.5], [5.8, 2.5], [5.98, 1.15]], 1.25, 1.22, 6, 6); slab([[-5.98, 2.5], [-5.9, 3.02], [5.6, 3.02], [5.8, 2.5]], 1.27, 1.2, [12, 13, 12, 12], 12)
       for (let x = -4.6; x < 5.6; x += 1.45) for (const s of [-1, 1]) box(x, 1.15, s * 1.255 - 0.02, x + 0.12, 2.5, s * 1.255 + 0.02, 2)
-      box(-3.4, 3.0, -0.75, 0.6, 3.28, 0.75, 5)
+      box(-3.4, 3.0, -0.75, 0.6, 3.28, 0.75, 13)
       for (const s of [-1, 1]) { box(5.98, 0.6, s * 0.95 - 0.2, 6.1, 0.82, s * 0.95 + 0.2, 3); box(-6.08, 0.7, s * 1.0 - 0.14, -5.98, 1.05, s * 1.0 + 0.14, 4); for (const x of [-3.2, 3.5]) round(x, 0.5, s > 0 ? 0.98 : -1.3, s > 0 ? 1.3 : -0.98, 2) }
     }
     if (false) {
@@ -37,15 +37,15 @@
     }
     return { pos: new Float32Array(pos), nor: new Float32Array(nor), part: new Float32Array(part), n: part.length }
   }
-  const VS = `in vec3 position; in vec3 normal; in float part; in vec4 iA; in vec4 iC; in vec4 iR; out vec3 v_n; out vec3 v_c; out float v_k; out vec3 v_eye;
+  const VS = `in vec3 position; in vec3 normal; in float part; in vec4 iA; in vec4 iC; in vec4 iR; uniform vec3 u_livery[112]; out vec3 v_n; out vec3 v_c; out float v_k; out vec3 v_eye;
 void main(){ float a=iA.w, s=iC.w; vec3 f=vec3(cos(a),sin(a),0.), r=vec3(sin(a),-cos(a),0.), u=vec3(0.,0.,1.);
- float cp=cos(iR.x), sp=sin(iR.x), cr=cos(iR.y), sr=sin(iR.y); vec3 f2=f*cp+u*sp, u2=u*cp-f*sp, r2=r*cr-u2*sr, u3=u2*cr+r*sr;
- vec3 p=iA.xyz+(f2*position.x+u3*position.y+r2*position.z)*s; v_n=f2*normal.x+u3*normal.y+r2*normal.z; v_c=iC.rgb; v_k=part;
+ float cp=cos(iR.x), sp=sin(iR.x), cr=1., sr=0.; int S=int(iR.y+.5); vec3 f2=f*cp+u*sp, u2=u*cp-f*sp, r2=r*cr-u2*sr, u3=u2*cr+r*sr;
+ vec3 p=iA.xyz+(f2*position.x+u3*position.y+r2*position.z)*s; v_n=f2*normal.x+u3*normal.y+r2*normal.z; v_c=iC.rgb; v_k=part; if(part>9.5){ v_c=u_livery[(S>>3)*4+int(part-9.5)]; v_k=0.; } if(part>3.5&&part<4.5&&(S&1)==1)v_k=7.;
  vec4 e=czm_modelView*vec4(p,1.); v_eye=e.xyz; gl_Position=czm_projection*e; }`
   const FS = `in vec3 v_n; in vec3 v_c; in float v_k; in vec3 v_eye; uniform vec3 u_sun; uniform float u_night; uniform float u_low; uniform vec3 u_haze; uniform float u_air;
-void main(){ vec3 n=normalize(v_n); float k=v_k; vec3 a=k<.5?v_c:k<1.5?vec3(.05,.07,.09):k<2.5?vec3(.05):k<3.5?vec3(.9):k<4.5?vec3(.55,.03,.02):k<5.5?vec3(.86,.87,.88):vec3(.10,.13,.16);
- float d=max(dot(n,u_sun),0.); vec3 day=a*(mix(vec3(.62,.66,.74),vec3(.50,.50,.62),u_low)+mix(vec3(.55),vec3(.95,.55,.28),u_low)*d); if(k<.5||k>.9&&k<1.5||k>5.5)day+=(.05+.16*max(n.z,0.))*mix(vec3(.8,.9,1.),vec3(1.,.7,.5),u_low);
- vec3 night=a*(vec3(.17,.16,.20)+vec3(.42,.27,.13)*max(n.z,.25)); if(k>2.5&&k<3.5)night=vec3(1.,.96,.84); else if(k>3.5&&k<4.5)night=vec3(1.,.10,.05); else if(k>5.5)night=vec3(.95,.80,.52);
+void main(){ vec3 n=normalize(v_n); float k=v_k; vec3 a=k<.5?v_c:k<1.5?vec3(.05,.07,.09):k<2.5?vec3(.05):k<3.5?vec3(.9):k<4.5?vec3(.55,.03,.02):k<5.5?vec3(.86,.87,.88):k<6.5?vec3(.10,.13,.16):vec3(1.,.16,.08);
+ float d=max(dot(n,u_sun),0.); vec3 day=a*(mix(vec3(.62,.66,.74),vec3(.50,.50,.62),u_low)+mix(vec3(.55),vec3(.95,.55,.28),u_low)*d); if(k>6.5)day=a; else if(k<.5||k>.9&&k<1.5||k>5.5)day+=(.05+.16*max(n.z,0.))*mix(vec3(.8,.9,1.),vec3(1.,.7,.5),u_low);
+ vec3 night=a*(vec3(.17,.16,.20)+vec3(.42,.27,.13)*max(n.z,.25)); if(k>2.5&&k<3.5)night=vec3(1.,.96,.84); else if(k>6.5)night=vec3(1.3,.22,.10); else if(k>3.5&&k<4.5)night=vec3(.7,.07,.04); else if(k>5.5)night=vec3(.95,.80,.52);
  vec3 o=mix(day,night,u_night); o=mix(o,u_haze,min(.94,1.-exp(-pow(length(v_eye)*u_air,1.4)))); out_FragColor=vec4(o,1.); }`
   // Soft shade below a car by day, and the pools of its lamps at night
   const GV = `in vec3 position; in vec4 iA; in vec4 iC; in vec4 iR; out vec2 v_q; out float v_far; uniform float u_night;
@@ -67,6 +67,7 @@ void main(){ float a=iA.w,s=iC.w,L=iR.z; vec3 f=vec3(cos(a),sin(a),0.), r=vec3(s
       const C = Cesium, F = C.ComponentDatatype.FLOAT, U = C.BufferUsage, buf = (a, usage = U.STATIC_DRAW) => C.Buffer.createVertexBuffer({ context, typedArray: a, usage }), u = () => this.city.paint.uniforms
       const map = {}
       for (const n of ['u_sun', 'u_night', 'u_low', 'u_haze', 'u_air']) map[n] = () => u()[n].value
+      map.u_livery = () => (this.livery ||= Array.from({ length: 112 }, (_, i) => new C.Cartesian3(...[0, 1, 2].map((j) => MT.toy.livery[i * 3 + j]))))
       const sphere = new C.BoundingSphere(this.city.earth(0, 0, 0), 9000)
       this.commands = []
       for (const [name, k] of Object.entries(this.kinds)) {
