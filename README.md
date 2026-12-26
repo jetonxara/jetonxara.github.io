@@ -6,6 +6,7 @@ My portfolio website and the concept projects in it. Everything is plain HTML, C
 
 | Project | What it does |
 |---|---|
+| [Vatra OS](projects/vatra-os) | The page about my own small Linux system: its own init, package system and desktop, in Rust and C. The menu of the page takes the shape of the desktop style you pick. Beta, with the code at [jetonxara/vatra-os](https://github.com/jetonxara/vatra-os) |
 | [Porta](projects/porta) | A 16-bit computer built from 10,328 NAND gates, with its own operating system: windows, a code editor, a graphing calculator and a Fillo compiler that runs on the chip |
 | [Metropolis V2](projects/metropolis-v2) | Tirana as a 3D miniature you can change: close streets, build towers, pull the sun and watch simulated traffic adapt. 14 landmark pages in Albanian and English, and a flight. Can switch to Google's real 3D city with a free Cesium key |
 | [Metropolis](projects/metropolis) | Tirana in 3D, in real time: 47,930 buildings, live weather and up to 3,000 simulated cars. Close a street and compare the traffic, or drive through the city yourself |
@@ -24,5 +25,7 @@ The real city in Metropolis V2 is streamed from Google Maps through Cesium ion a
 The map in both versions of Metropolis is © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), and the weather in the first one is from [Open-Meteo](https://open-meteo.com/).
 
 Photos in Sedef are from [Pexels](https://www.pexels.com/license/). The pictures in Fije, Kthesa and Vale & Orsett were made with AI.
+
+The fonts in Vatra OS are Familjen Grotesk and JetBrains Mono (SIL Open Font License, texts in its `fonts` folder).
 
 Built with the help of AI tools.

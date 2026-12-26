@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vatra OS, a small Linux with its own desktop</title>
+<meta name="description" content="Vatra OS is a small Linux system with its own init, package system and desktop. Four desktop styles, an assistant that learns on your computer, and updates you can take back.">
+<meta property="og:title" content="Vatra OS">
+<meta property="og:description" content="A small Linux with its own init, package system and desktop.">
+<meta property="og:image" content="https://jetonxara.github.io/images/vatra-os.jpg">
+<meta name="theme-color" content="#161a1d">
+<link rel="icon" href="img/vatra-app-icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-style="Vatra">
+<a class="skip" href="#start">Skip the menu</a>
+
+<!-- The menu is the bar of Vatra. Its shape follows the style chosen further down. -->
+<header class="bar">
+  <a class="mark" href="#start" aria-label="Vatra OS, to the top"><img src="img/vatra-mark.svg" alt="" width="30" height="30"></a>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#start"><span class="n">1</span><span class="t">Start</span></a>
+    <a href="#styles"><span class="n">2</span><span class="t">Styles</span></a>
+    <a href="#programs"><span class="n">3</span><span class="t">Programs</span></a>
+    <a href="#ask"><span class="n">4</span><span class="t">Ask</span></a>
+    <a href="#security"><span class="n">5</span><span class="t">Security</span></a>
+    <a href="#inside"><span class="n">6</span><span class="t">Inside</span></a>
+    <a href="#get"><span class="n">7</span><span class="t">Try it</span></a>
+  </nav>
+  <span class="now" aria-hidden="true">Start</span>
+  <a class="home" href="../../index.html">Jeton Xara</a>
+  <time class="clock"></time>
+</header>
+
+<nav class="dock" aria-label="Sections, as a dock">
+  <a href="#start" style="--c:#20262a" title="Start"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#f1f0ee" d="M3 17h14l15 28.500 15-28.500h14L38.500 60h-13Z"/><path fill="#e8582d" d="M34.500 2l6 15.500L32 33.500l-8-15Z"/><path fill="#f4a340" d="M34.500 2L24 18.500l8 15Z"/></svg><span>Start</span></a>
+  <a href="#styles" style="--c:#d98a29" title="Styles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 9h16M9 9v10"/></svg><span>Styles</span></a>
+  <a href="#programs" style="--c:#7d5cc2" title="Programs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/></svg><span>Programs</span></a>
+  <a href="#ask" style="--c:#c2412f" title="Ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-4 4v-4H4zM8 10.500h.01M12 10.500h.01M16 10.500h.01"/></svg><span>Ask</span></a>
+  <a href="#security" style="--c:#3b7f5c" title="Security"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></svg><span>Security</span></a>
+  <a href="#inside" style="--c:#17323b" title="Inside"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l5 5-5 5M12 18h7"/></svg><span>Inside</span></a>
+  <a href="#get" style="--c:#e8582d" title="Try it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M4 16v4h16v-4"/></svg><span>Try it</span></a>
+</nav>
+
+<main>
+<section id="start" class="wall">
+  <img class="paper" src="img/hearth.webp" srcset="img/hearth-small.webp 1200w, img/hearth.webp 2400w" sizes="(max-aspect-ratio: 8/5) 160vh, 100vw" width="2400" height="1500" alt="" fetchpriority="high">
+  <div class="clockplace">
+    <h1>A small Linux, built from the first program up</h1>
+    <p>Vatra OS has its own init, its own package system and its own desktop. Version 0.7 is a beta for virtual machines, next to the system you already have.</p>
+    <p class="acts"><a class="button" href="#styles">Look around</a> <a class="plain" href="https://github.com/jetonxara/vatra-os">Read the code</a></p>
+  </div>
+</section>
+
+<section id="styles" class="day">
+  <div class="wide head">
+    <h2>Pick a desktop</h2>
+    <p>Vatra comes with four. Choose one here and the menu of this page takes its shape too.</p>
+  </div>
+  <div class="wide">
+    <div class="pick" role="group" aria-label="Desktop style">
+      <button type="button" data-pick="Vatra" aria-pressed="true"><svg viewBox="0 0 64 40" aria-hidden="true"><path class="d" d="M0 0h64v40H0z"/><path class="b" d="M0 0h64v5H0zM2 7h29v31H2zM33 7h29v15H33zM33 24h29v14H33z"/></svg>Vatra</button>
+      <button type="button" data-pick="Dock" aria-pressed="false"><svg viewBox="0 0 64 40" aria-hidden="true"><path class="d" d="M0 0h64v40H0z"/><path class="b" d="M0 0h64v3H0zM7 8h27v18H7zM30 13h27v17H30z"/><rect class="b" x="19" y="33" width="26" height="5" rx="2"/></svg>Dock</button>
+      <button type="button" data-pick="Centred" aria-pressed="false"><svg viewBox="0 0 64 40" aria-hidden="true"><path class="d" d="M0 0h64v40H0z"/><path class="b" d="M0 35h64v5H0zM7 5h27v18H7zM30 11h27v18H30z"/><path class="e" d="M25 36.500h14v2H25z"/></svg>Centred</button>
+      <button type="button" data-pick="Island" aria-pressed="false"><svg viewBox="0 0 64 40" aria-hidden="true"><path class="d" d="M0 0h64v40H0z"/><rect class="b" x="3" y="2.500" width="58" height="5" rx="2.500"/><rect class="b" x="3" y="10" width="28" height="27" rx="2"/><rect class="b" x="33" y="10" width="28" height="13" rx="2"/><rect class="b" x="33" y="25" width="28" height="12" rx="2"/></svg>Island</button>
+    </div>
+    <figure class="screen">
+      <img id="stylepic" src="img/vatra.webp" srcset="img/vatra-small.webp 1000w, img/vatra.webp 1920w" sizes="(max-width: 1400px) 94vw, 1320px" width="1920" height="1080" alt="Vatra OS in the style Vatra: files, an editor and a terminal side by side under a wide bar">
+      <figcaption id="styletext">Vatra: a wide bar on top, and windows that share the screen without covering each other.</figcaption>
+    </figure>
+  </div>
+  <div class="wide pair">
+    <img src="img/settings.webp" srcset="img/settings-small.webp 1000w, img/settings.webp 1920w" sizes="(max-width: 860px) 94vw, 800px" width="1920" height="1080" loading="lazy" alt="Settings, Style: four styles, and below them the shape, place, height and solidity of the bar">
+    <div>
+      <h3>Then change any part of it</h3>
+      <p>The bar can move, grow, float or let the picture shine through. Corners, gaps, shadows, the side of the window buttons and the shortcuts are yours to set, and you see each change while you make it.</p>
+      <p>Keep the mix under a name, or put it in one file and take it to another computer.</p>
+    </div>
+  </div>
+</section>
+
+<section id="programs" class="night">
+  <div class="wide head">
+    <h2>The everyday things are there</h2>
+    <p>Files, an editor, a terminal, notes, a calendar, pictures, a calculator, a monitor and a store come with it. They were all made for Vatra, except the terminal, so they look and work alike.</p>
+  </div>
+  <div class="tiles">
+    <div class="row">
+      <figure style="--r:1.612"><img src="img/calendar.webp" width="1140" height="707" loading="lazy" alt="Calendar: December, with a dentist at 16:30 and a call at 19:00"><figcaption>Calendar. Write “dentist 14:30” the way you would say it.</figcaption></figure>
+      <figure style="--r:.880"><img src="img/signs.webp" width="588" height="668" loading="lazy" alt="Signs: emoji found for the word star"><figcaption>Signs. Emoji, arrows, money and letters, found by name.</figcaption></figure>
+    </div>
+    <div class="row">
+      <figure style="--r:1.612"><img src="img/markup.webp" width="1140" height="707" loading="lazy" alt="Images: a picture with a pen, arrow, frame, words, hide and cut below it"><figcaption>Images. Draw on a picture, cover a part of it, cut it.</figcaption></figure>
+      <figure style="--r:1.778"><img src="img/dock-dark.webp" srcset="img/dock-dark-small.webp 1000w, img/dock-dark.webp 1920w" sizes="(max-width: 860px) 94vw, 50vw" width="1920" height="1080" loading="lazy" alt="The Dock style in dark colours, with files, an editor and a terminal open"><figcaption>All of it in dark, if you like it dark.</figcaption></figure>
+    </div>
+  </div>
+  <p class="wide note">For everything else the store reads the Ubuntu archive and checks its signature, and fetches Firefox straight from Mozilla. Programs that need 3D graphics or a system service will not run, and most of the archive has not been tried.</p>
+</section>
+
+<section id="ask" class="day">
+  <div class="wide pair ask">
+    <div>
+      <h2>Ask it, and it learns</h2>
+      <p>The assistant answers from a handbook inside Vatra, so it works without a network. Press Right or Wrong, tell it what is right, or ask it to remember something, and the next answer uses that.</p>
+      <p>What it learned is a list you can read and delete. Nothing leaves the computer.</p>
+      <p>A language model for free answers can be added. It is a small one, it also runs only on your computer, and it is often wrong.</p>
+    </div>
+    <div class="term">
+      <div class="title"><span>Terminal</span></div>
+      <pre id="screen" aria-live="polite" tabindex="0" aria-label="Answers from the assistant"></pre>
+      <div class="qs" id="qs"></div>
+    </div>
+  </div>
+  <p class="wide small">Pick a question. The answers were recorded from Vatra 0.7, word for word.</p>
+  <div class="wide two">
+    <img src="img/ask.webp" width="950" height="843" loading="lazy" alt="The window of the assistant, with an answer and the buttons Right and Wrong">
+    <img src="img/learned.webp" width="950" height="843" loading="lazy" alt="What I learned: facts you told it, answers you taught it and programs whose help it read">
+  </div>
+</section>
+
+<section id="security" class="night">
+  <div class="wide pair sec">
+    <div>
+      <h2>It says how safe it is</h2>
+      <p>One check looks at the whole system and tells you what is fine and what to change, including the things Vatra does not do.</p>
+      <dl>
+        <dt>Firewall</dt><dd>On from the first start. Nobody comes in from outside.</dd>
+        <dt>Programs in a box</dt><dd>Open a program boxed in and it sees neither your files nor your screen. It still shares the kernel with the rest.</dd>
+        <dt>Private folder</dt><dd>Encrypted, with a password of its own. The rest of the disk is not encrypted.</dd>
+        <dt>Signed updates</dt><dd>An update without the right signature is refused.</dd>
+      </dl>
+    </div>
+    <img src="img/safety.webp" width="775" height="743" loading="lazy" alt="How safe is it? Nothing is wrong, two hints: it never locks by itself, and the disk is not encrypted">
+  </div>
+</section>
+
+<section id="inside" class="day">
+  <div class="wide head">
+    <h2>What is inside</h2>
+    <p>The kernel is Linux, compiled for Vatra. From there on, these parts were written for it.</p>
+  </div>
+  <ol class="wide layers">
+    <li><h3>The first program</h3><p>The init starts everything, watches it and turns it off again. Written in Rust.</p></li>
+    <li><h3>The package system</h3><p>Called orb, also in Rust. Every change makes a new state of the system. If you do not like it, go one step back, even from the start menu.</p></li>
+    <li><h3>The desktop</h3><p>A Wayland compositor in C, on wlroots. It draws the windows, the bar, the launcher and the lock screen in one program.</p></li>
+    <li><h3>The programs</h3><p>One small toolkit in C draws them all, from Files to the Store. The assistant is part of it.</p></li>
+  </ol>
+  <div class="wide speed">
+    <h3>From the kernel to the desktop</h3>
+    <dl>
+      <dt>Before</dt><dd style="--s:14"><b>14 s</b></dd>
+      <dt>Now</dt><dd class="on" style="--s:2.500"><b>2.5 s</b></dd>
+    </dl>
+    <p class="small">Measured in VirtualBox on one PC. Most of the wait was for disks that a virtual machine does not have.</p>
+  </div>
+</section>
+
+<section id="get" class="wall light">
+  <img class="paper" src="img/day.webp" srcset="img/day-small.webp 1200w, img/day.webp 2400w" sizes="(max-aspect-ratio: 8/5) 160vh, 100vw" width="2400" height="1500" loading="lazy" alt="">
+  <div class="getbox">
+    <h2>Try it in VirtualBox</h2>
+    <p class="state"><b>There is no download yet.</b> Vatra 0.7 is a beta and goes through one more round of tests first. The code is public now, but it has no open-source licence yet. When the ISO is out, this is how it starts:</p>
+    <ol class="steps">
+      <li>Make a new machine: type Linux, version Other Linux (64-bit), 4096 MB of memory, two processors, a new 24 GB disk.</li>
+      <li>Under Display choose VMSVGA with 128 MB, and leave 3D off.</li>
+      <li>Put the Vatra ISO in the optical drive and start.</li>
+      <li>To keep it, open Install Vatra. It writes nothing before you say which disk.</li>
+    </ol>
+    <p class="acts"><a class="button" href="https://github.com/jetonxara/vatra-os">Open Vatra on GitHub</a> <a class="plain" href="https://github.com/jetonxara/vatra-os/blob/main/KNOWN-LIMITS.md">What it cannot do yet</a></p>
+    <p class="small">It has only been tested in virtual machines, so please do not put it on a real computer. It has no Wi-Fi, Bluetooth or printing, and it speaks English only.</p>
+  </div>
+  <footer>Vatra OS is made by <a href="../../index.html">Jeton Xara</a>, with the help of AI tools. Vatra is the hearth, the place people gather around.</footer>
+</section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
