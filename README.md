@@ -24,7 +24,7 @@ The real city in Metropolis V2 is streamed from Google Maps through Cesium ion a
 
 The map in both versions of Metropolis is © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), and the weather in the first one is from [Open-Meteo](https://open-meteo.com/).
 
-Photos in Sedef are from [Pexels](https://www.pexels.com/license/). The pictures in Fije, Kthesa and Vale & Orsett were made with AI.
+Photos in Sedef are from [Pexels](https://www.pexels.com/license/). The pictures in Fije, Kthesa and Vale & Orsett, and the illustrated book covers and wood in Fletë, were made with AI.
 
 The fonts in Vatra OS are Familjen Grotesk and JetBrains Mono (SIL Open Font License, texts in its `fonts` folder).
 
