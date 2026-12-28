@@ -1,398 +1,123 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jeton Xara, web developer and designer</title>
-<meta name="description" content="Portfolio of Jeton Xara, a Data Science and Computer Engineering student in Tirana who designs and builds websites.">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/familjen-grotesk/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/martian-mono/index.css">
-<style>
-/* Colours and fonts used across the whole page */
-:root {
-  --sun: #FFC629;
-  --deep: #00305A;
-  --sky: #D5E8F5;
-  --white: #FFFFFF;
-  --text: "Familjen Grotesk Variable", "Trebuchet MS", sans-serif;
-  --code: "Martian Mono Variable", Consolas, monospace;
-  --edge: clamp(1.25rem, 5vw, 5rem);
-}
-* { box-sizing: border-box; margin: 0; }
-html { scroll-behavior: smooth; }
-body { font: 400 1.125rem/1.55 var(--text); color: var(--deep); background: var(--white); }
-a { color: inherit; text-underline-offset: .2em; }
-a:hover { text-decoration-thickness: 3px; }
-:focus-visible { outline: 3px solid var(--deep); outline-offset: 4px; }
-
-/* Header */
-.top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.1rem var(--edge); }
-.top a { text-decoration: none; }
-.top a:hover { text-decoration: underline; }
-.name { white-space: nowrap; font-weight: 700; font-size: 1.25rem; }
-.top nav { display: flex; gap: clamp(1rem, 3vw, 2.25rem); }
-
-/* Hero: two identical layers. The code layer is cut at the slider position (--v goes from 0 to 1) */
-.hero { --v: .56; --x: calc(24px + var(--v) * (100% - 48px)); position: relative; height: clamp(27rem, 76vh, 44rem); overflow: hidden; }
-.layer { position: absolute; inset: 0; padding: clamp(1.5rem, 4vw, 3rem) var(--edge); display: flex; flex-direction: column; justify-content: space-between; }
-.design { background: var(--sun); }
-.built { background: var(--deep); color: var(--sun); clip-path: inset(0 0 0 var(--x)); }
-.headline { font-size: clamp(3.1rem, 12.2vw, 12.5rem); font-weight: 700; line-height: .92; letter-spacing: -.045em; margin-top: 1.6rem; }
-.headline span { display: block; }
-.headline br { display: none; }
-.built .headline { color: transparent; -webkit-text-stroke: 2px var(--sun); position: relative; }
-.tokens { list-style: none; padding: 0; display: grid; gap: .45rem; font-size: 1rem; }
-.design .tokens li { display: flex; align-items: center; gap: .7rem; }
-.design .tokens i { width: 2.4rem; height: 1.5rem; border: 2px solid var(--deep); }
-.built .tokens { justify-self: end; align-self: flex-end; font: 400 clamp(.68rem, 1.5vw, .95rem)/1.6 var(--code); color: var(--sky); }
-.handle { position: absolute; top: 0; bottom: 0; left: var(--x); width: 4px; margin-left: -2px; background: var(--white); pointer-events: none; }
-.handle svg { position: absolute; left: 50%; top: 68%; width: 56px; height: 56px; transform: translate(-50%, -50%); }
-.hero input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
-.hero input::-webkit-slider-thumb { width: 48px; height: 44rem; }
-.hero input::-moz-range-thumb { width: 48px; height: 44rem; }
-.hero:has(input:focus-visible) .handle svg { outline: 4px solid var(--white); outline-offset: 3px; border-radius: 50%; }
-
-/* Sections */
-section { padding: clamp(3.5rem, 8vw, 7rem) var(--edge); }
-h2 { font-size: clamp(2rem, 4.5vw, 3.5rem); line-height: 1.05; letter-spacing: -.03em; margin-bottom: 1.25rem; }
-.intro p { font-size: clamp(1.45rem, 2.9vw, 2.35rem); line-height: 1.3; letter-spacing: -.015em; max-width: 30em; }
-.intro p + p { font-size: 1.125rem; line-height: 1.55; letter-spacing: 0; margin-top: 1.5rem; }
-
-/* Projects: every project gets a full-width band in its own colours (--bg and --fg) */
-.work { padding-bottom: 2.5rem; }
-.work p { max-width: 38em; }
-.project { background: var(--bg); color: var(--fg); display: grid; grid-template-columns: 4fr 8fr; gap: 2.5rem clamp(2rem, 5vw, 5rem); align-items: center; padding-right: 0; overflow: hidden; }
-.project h3 { font-size: clamp(2.3rem, 4.4vw, 4rem); line-height: 1; letter-spacing: -.035em; margin-bottom: 1rem; }
-.project p + p { margin-top: .9rem; }
-.project .open { display: inline-block; margin-top: 1.6rem; background: var(--fg); color: var(--bg); font-weight: 700; padding: .85rem 1.4rem; text-decoration: none; }
-.project .open:hover { text-decoration: underline; }
-.project :focus-visible { outline-color: var(--fg); }
-.shots { position: relative; padding-bottom: 3rem; }
-.shots img { display: block; width: 100%; height: auto; }
-.shots .phone { position: absolute; left: -2.5rem; bottom: 0; width: 21%; border: 6px solid var(--fg); border-radius: 1.3rem; }
-
-.more { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem clamp(1rem, 2vw, 1.75rem); padding-right: var(--edge); }
-.more figure { margin: 0; }
-.more img { display: block; width: 100%; height: auto; }
-.more figcaption { margin-top: .6rem; }
-.more p { grid-column: 1 / -1; font-size: .9rem; max-width: none; }
-
-/* Background */
-.cols { display: grid; grid-template-columns: 7fr 5fr; gap: 3rem clamp(2rem, 7vw, 7rem); }
-dl div { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; padding: .9rem 0; border-bottom: 1px solid var(--sky); }
-dt { font-variant-numeric: tabular-nums; }
-dd b { display: block; }
-.skills p + p { margin-top: 1.1rem; }
-.skills b { display: block; }
-
-/* Contact */
-.contact { background: var(--sun); }
-.mail { display: inline-block; font-size: clamp(1.55rem, 6.2vw, 5.5rem); font-weight: 700; letter-spacing: -.04em; line-height: 1.1; }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 2rem; }
-button { font: 700 1.125rem var(--text); color: var(--white); background: var(--deep); border: 0; padding: .85rem 1.4rem; cursor: pointer; }
-button:hover { background: #004A80; }
-
-@media (max-width: 760px) {
-  .cols, .project { grid-template-columns: 1fr; }
-  .project { padding-right: var(--edge); }
-  .shots { padding: 0 0 2.5rem 1.5rem; margin-right: calc(var(--edge) * -1); }
-  .more { grid-template-columns: 1fr; padding-right: 0; }
-  .shots .phone { left: 0; width: 27%; border-width: 4px; border-radius: .8rem; }
-  .hero { height: 30rem; }
-  .headline { font-size: 21vw; margin-top: .5rem; }
-  .headline br { display: inline; }
-  .top nav { font-size: 1rem; gap: .9rem; }
-  .built .headline { -webkit-text-stroke-width: 1.5px; }
-  dl div { grid-template-columns: 1fr; gap: 0; }
-}
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-</style>
-</head>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f6f3">
+<title>Jeton Xara — Developer &amp; designer</title>
+<meta name="description" content="Jeton Xara, developer and designer in Tirana. Explore nine projects, from a café till to a computer made of NAND gates.">
+<link rel="canonical" href="https://jetonxara.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jetonxara.github.io/">
+<meta property="og:title" content="Jeton Xara — Developer &amp; designer">
+<meta property="og:description" content="Nine projects from Tirana, from a café till to a computer made of NAND gates.">
+<meta property="og:image" content="https://jetonxara.github.io/assets/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Design and Code, above a relief carving of a double-headed eagle, Tirana and a circuit board">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="wall.css"><link rel="stylesheet" href="exhibit.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="atelier.css"><link rel="stylesheet" href="hero.css"><link rel="stylesheet" href="sites.css"><link rel="icon" href="assets/jx.svg">
 <body>
+<a class="skip" href="#work">Skip to selected work</a><header class="mast">
+  <a href="#home" class="name"><svg viewBox="0 0 64 32" aria-hidden="true"><path fill="currentColor" d="M20 1H29L23.5 20Q21 31 9 31H0L2.5 23H9.5Q14 23 15.4 18ZM31 1H41L45.5 9L53.5 1H64L49 16L57.5 31H47.5L42.8 22.5L34.4 31H23L39 15.3Z"/></svg> Jeton Xara</a>
+  <nav aria-label="Portfolio"><a href="#work">Work</a><a href="#how-i-work">How I work</a><a href="#about" class="wide">About</a><a href="Jeton-Xara-CV.pdf" data-cv aria-haspopup="dialog">CV ↗</a></nav>
+  <a class="talk" href="#contact"><span class="wide">Get in touch ↗</span><span class="tight">Contact</span></a>
+ </header>
+<main id="home">
+<section id="show" aria-label="Introduction">
 
-<header class="top">
-  <a class="name" href="#top" id="top">Jeton Xara</a>
-  <nav aria-label="Main">
-    <a href="#work">Projects</a>
-    <a href="#background">Background</a>
-    <a href="#contact">Contact</a>
-  </nav>
-</header>
-
-<main>
-  <div class="hero">
-    <div class="layer design">
-      <h1 class="headline"><span>I design it.</span> <span>Then <br>I code it.</span></h1>
-      <ul class="tokens" aria-hidden="true">
-        <li><i style="background:var(--sun)"></i>Sun</li>
-        <li><i style="background:var(--deep)"></i>Deep</li>
-        <li><i style="background:var(--sky)"></i>Sky</li>
-      </ul>
-    </div>
-    <div class="layer built" aria-hidden="true">
-      <div class="headline"><span>I design it.</span> <span>Then <br>I code it.</span></div>
-      <ul class="tokens">
-        <li>--sun: #FFC629;</li>
-        <li>--deep: #00305A;</li>
-        <li>--sky: #D5E8F5;</li>
-      </ul>
-    </div>
-    <div class="handle"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#fff"/><path d="M22 19l-9 9 9 9M34 19l9 9-9 9" fill="none" stroke="#00305A" stroke-width="4"/></svg></div>
-    <input type="range" min="0" max="100" value="56" aria-label="Slide between the design and the code view">
-  </div>
-
-  <section class="intro">
-    <p>I'm Jeton, a Data Science and Computer Engineering student in Tirana. I make websites, from the first sketch and colour choice to the working page.</p>
-    <p>I'm looking for a junior role in web development or design. <a href="#contact">Get in touch</a> or see my code on <a href="https://github.com/jetonxara">GitHub</a>.</p>
-  </section>
-
-  <section class="work" id="work">
-    <h2>Projects</h2>
-    <p>ARKA is a real product, getting ready for its first test in a bar. Rezervo is a real booking platform, online as a test version. Vatra OS is a real operating system, in beta. Fletë is a real reading app, online and free to use. The others are concept projects: the businesses are invented, but every page works, so click around and try to break something.</p>
-  </section>
-
-  <section class="project" style="--bg:#CDF25F; --fg:#0B3226">
-    <div>
-      <h3>ARKA</h3>
-      <p>A till and management system for bars, cafés and shops. Waiters sell from a phone, tablet or computer, also without internet, and the owner sees everything live.</p>
-      <p>Owners draw their own bar and get it back in 3D, with every open table on it. Stock, shifts, expenses and reports follow from the sales. In Albanian and English.</p>
-      <p>It is online now. The demo is an example café that runs in your browser, so nothing you do there can break. The code is private.</p>
-      <a class="open" href="https://app.arka-al.workers.dev/demo/">Open the ARKA demo</a>
-    </div>
-    <div class="shots">
-      <img src="images/arka.jpg" width="1366" height="768" alt="ARKA on a laptop: a café in 3D with open tables and what they owe">
-      <img class="phone" src="images/arka-phone.jpg" width="390" height="844" alt="ARKA on a phone: the sales of the day">
-    </div>
-  </section>
-
-  <section class="project" style="--bg:#103F37; --fg:#F4F5EE">
-    <div>
-      <h3>Rezervo</h3>
-      <p>A booking platform for anyone who works by appointment, alone or with a team. Customers pick a service, a person and a time from a link, and two people can never take the same one.</p>
-      <p>The business gets the calendar, shifts, a cash drawer, products with stock, reports and its own receipts. Customers collect points on a loyalty card that is scanned from their phone. In Albanian.</p>
-      <p>It is online as a test version. The pictures show an example salon. The code is private.</p>
-      <a class="open" href="https://rezervo.arka-al.workers.dev/">Open Rezervo</a>
-    </div>
-    <div class="shots">
-      <img src="images/rezervo.jpg" width="1366" height="768" loading="lazy" alt="Rezervo on a laptop: the day of a salon with its appointments, revenue and free times">
-      <img class="phone" src="images/rezervo-phone.jpg" width="390" height="844" loading="lazy" alt="Rezervo on a phone: choosing a day and time at a salon">
-    </div>
-  </section>
-
-  <section class="project" style="--bg:#E8582D; --fg:#14171A">
-    <div>
-      <h3>Vatra OS</h3>
-      <p>A small Linux system with its own first program, its own package system and its own desktop, written in Rust and C. It comes with files, an editor, a calendar, a store and more.</p>
-      <p>Four desktop styles, an assistant that learns on your own computer, and updates you can take back. The page about it changes its menu with the style you pick.</p>
-      <p>Version 0.7 is a beta for virtual machines. The code is public, the download is not out yet.</p>
-      <a class="open" href="projects/vatra-os/index.html">Open Vatra OS</a>
-    </div>
-    <div class="shots">
-      <img src="images/vatra-os.jpg" width="1366" height="768" loading="lazy" alt="Vatra OS in the style Dock: files, an editor and a terminal over a picture of glowing stone">
-      <img class="phone" src="images/vatra-os-phone.jpg" width="390" height="844" loading="lazy" alt="The page of Vatra OS on a phone">
-    </div>
-  </section>
-
-  <section class="project" id="flete" style="--bg:#F3DDB4; --fg:#2A1810">
-    <div>
-      <h3>Fletë</h3>
-      <p>A reading app that feels like a bookshelf. Pull one of 150 classics off the shelf, open its cover and turn the pages by hand. Most are in English, with Naim Frashëri in Albanian and one book in Spanish.</p>
-      <p>Highlight, take notes, search, or let it read aloud. You can add your own EPUB books, read offline, and keep your place and notes.</p>
-      <p>The app and its server are written without a framework. The online version is free. An account is optional and keeps your places and notes on all your devices. The code is private.</p>
-      <a class="open" href="https://flete-books.pages.dev/">Open Fletë</a>
-    </div>
-    <div class="shots">
-      <img src="images/flete.jpg" width="1366" height="768" loading="lazy" alt="Fletë on a laptop: a dark wooden shelf with Moby-Dick facing out between other classics">
-      <img class="phone" src="images/flete-phone.jpg" width="390" height="844" loading="lazy" alt="Fletë on a phone: the first page of The Red-Headed League">
-    </div>
-    <div class="more">
-      <figure><img src="images/flete-page.jpg" width="1366" height="768" loading="lazy" alt="An open Sherlock Holmes book with the right page curling over as it is turned"><figcaption>Turning a page by hand</figcaption></figure>
-      <figure><img src="images/flete-shelf.jpg" width="1366" height="768" loading="lazy" alt="The adventure shelf: eleven coloured book spines with gold titles"><figcaption>One of the shelves</figcaption></figure>
-      <figure><img src="images/flete-night.jpg" width="1366" height="768" loading="lazy" alt="Bagëti e Bujqësija by Naim Frashëri in light text on dark pages"><figcaption>Naim Frashëri, in night colours</figcaption></figure>
-    </div>
-  </section>
-
-  <section class="project" style="--bg:#38204F; --fg:#FFE3BD">
-    <div>
-      <h3>Porta</h3>
-      <p>A computer built from 10,328 copies of one tiny part, the NAND gate. Zoom in from the whole chip until you see single gates switch.</p>
-      <p>It runs its own operating system, in Albanian, with windows, a code editor and a calculator that draws graphs. Its programs are written in Fillo, the language below.</p>
-      <a class="open" href="projects/porta/index.html">Open Porta</a>
-    </div>
-    <div class="shots">
-      <img src="images/porta.jpg" width="1366" height="768" loading="lazy" alt="Porta on a laptop">
-      <img class="phone" src="images/porta-phone.jpg" width="390" height="844" loading="lazy" alt="Porta on a phone">
-    </div>
-  </section>
-
-  <section class="project" style="--bg:#190508; --fg:#FFE6E1">
-    <div>
-      <h3>Metropolis V2</h3>
-      <p>Tirana as a detailed 3D miniature that helps you decide. Where would you live? Tap a building to see the bus, shops and schools within walking distance, the sun it gets and how noisy its street should be, then compare homes.</p>
-      <p>Close a street and the simulated traffic learns new ways day by day. Ride a bus, fly over the city, or add a tower and see which houses lose their sun. The map data is open, the engine that draws it is written from zero, and the trees and towers are modelled in Blender.</p>
-      <p>With a free Cesium key you can switch to Google's real 3D city and keep your changes.</p>
-      <a class="open" href="projects/metropolis-v2/index.html">Open Metropolis V2</a>
-    </div>
-    <div class="shots">
-      <img src="images/metropolis-v2.jpg" width="1366" height="768" loading="lazy" alt="Metropolis V2 on a laptop: Skanderbeg Square and the centre of Tirana as a 3D miniature">
-      <img class="phone" src="images/metropolis-v2-phone.jpg" width="390" height="844" loading="lazy" alt="Metropolis V2 on a phone: the centre of Tirana from above">
-    </div>
-    <div class="more">
-      <figure><img src="images/metropolis-v2-live.jpg" width="1366" height="768" loading="lazy" alt="A map of Tirana that turns green where a home would be quiet and close to buses and shops"><figcaption>Where would you live?</figcaption></figure>
-      <figure><img src="images/metropolis-v2-street.jpg" width="1366" height="768" loading="lazy" alt="Cars and a bus at the junction where the main boulevard crosses the Lana"><figcaption>The main boulevard at the Lana</figcaption></figure>
-      <figure><img src="images/metropolis-v2-night.jpg" width="1366" height="768" loading="lazy" alt="Skanderbeg Square at night with lit windows and street lamps"><figcaption>Skanderbeg Square at night</figcaption></figure>
-      <p>Map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>
-    </div>
-  </section>
-
-  <section class="project" style="--bg:#0B4A45; --fg:#E9FBEF">
-    <div>
-      <h3>Metropolis</h3>
-      <p>Tirana in 3D, in real time: 47,930 mapped buildings, live weather, and up to 3,000 simulated cars that keep their distance, stop at red and look for another way when they are stuck. Close a street and see what happens.</p>
-      <p>Or press Drive and get into a car yourself, with six gears, tyres that slide and traffic that drives around you. Tap the small map to choose where to go, or let the car drive on its own.</p>
-      <a class="open" href="projects/metropolis/index.html">Open Metropolis</a>
-    </div>
-    <div class="shots">
-      <img src="images/metropolis-night.jpg" width="1366" height="768" loading="lazy" alt="Metropolis on a laptop: the centre of Tirana from above at night, with lit windows and coloured lines showing the traffic around Skanderbeg Square">
-      <img class="phone" src="images/metropolis-phone.jpg" width="390" height="844" loading="lazy" alt="Metropolis on a phone: the streets around the Pyramid of Tirana from above">
-    </div>
-  </section>
-
-  <section class="project" style="--bg:#D9DAD6; --fg:#1B1E1C">
-    <div>
-      <h3>PlateCraft</h3>
-      <p>A restaurant app where guests build their own pizza, burger or bowl piece by piece, from whatever the restaurant has right now. The kitchen gets a picture of the exact dish.</p>
-      <p>The restaurant adds its own ingredients with a photo from the phone. Stock, sold-out items and supplier orders then follow by themselves. In Albanian and English. It is a demo, so no order is sent.</p>
-      <a class="open" href="projects/platecraft/index.html">Open PlateCraft</a>
-    </div>
-    <div class="shots">
-      <img src="images/platecraft.jpg" width="1366" height="768" loading="lazy" alt="PlateCraft on a laptop: building a double cheeseburger">
-      <img class="phone" src="images/platecraft-phone.jpg" width="390" height="844" loading="lazy" alt="PlateCraft on a phone: pizza, burger or bowl to start with">
-    </div>
-  </section>
-
-  <section class="project" style="--bg:#A31D2B; --fg:#FFFFFF">
-    <div>
-      <h3>Fillo</h3>
-      <p>A programming language in Albanian that works like Python, for people who have never programmed. It has its own compiler and virtual machine, 8 lessons and a guide to every word.</p>
-      <p>A small AI, trained from zero only on this language, writes programs for you and finds your mistakes. One button turns any program into real Python.</p>
-      <a class="open" href="projects/fillo/index.html">Open Fillo</a>
-    </div>
-    <div class="shots">
-      <img src="images/fillo.jpg" width="1366" height="768" loading="lazy" alt="Fillo on a laptop">
-      <img class="phone" src="images/fillo-phone.jpg" width="390" height="844" loading="lazy" alt="Fillo on a phone">
-    </div>
-  </section>
-
-  <section class="project" style="--bg:#C9DBE1; --fg:#17201F">
-    <div>
-      <h3>Timon</h3>
-      <p>An AI that teaches itself to drive. Forty cars start with no experience, crash, and learn from the ones that got furthest. You can draw your own track and watch them try.</p>
-      <p>After training, it finished a clean lap on 287 of 300 tracks it had never seen.</p>
-      <a class="open" href="projects/timon/index.html">Open Timon</a>
-    </div>
-    <div class="shots">
-      <img src="images/timon.jpg" width="1366" height="768" loading="lazy" alt="Timon on a laptop">
-      <img class="phone" src="images/timon-phone.jpg" width="390" height="844" loading="lazy" alt="Timon on a phone">
-    </div>
-  </section>
-
-  <section class="project" style="--bg:#2B4BFF; --fg:#FFFFFF">
-    <div>
-      <h3>Fije</h3>
-      <p>An online clothing shop. Every piece changes colour, the cart remembers what you picked, and the checkout checks your details.</p>
-      <p>It is a demo, so no payment is taken.</p>
-      <a class="open" href="projects/clothing-shop/index.html">Open Fije</a>
-    </div>
-    <div class="shots">
-      <img src="images/clothing-shop.jpg" width="1366" height="768" loading="lazy" alt="Fije on a laptop">
-      <img class="phone" src="images/clothing-shop-phone.jpg" width="390" height="844" loading="lazy" alt="Fije on a phone">
-    </div>
-  </section>
-
-  <section class="project" style="--bg:#3A0710; --fg:#FFEBD0">
-    <div>
-      <h3>Kthesa</h3>
-      <p>A cocktail bar with a drinks menu and recipes. To book, you turn the room around and pick your own table.</p>
-      <a class="open" href="projects/bar/index.html">Open Kthesa</a>
-    </div>
-    <div class="shots">
-      <img src="images/bar.jpg" width="1366" height="768" loading="lazy" alt="Kthesa on a laptop">
-      <img class="phone" src="images/bar-phone.jpg" width="390" height="844" loading="lazy" alt="Kthesa on a phone">
-    </div>
-  </section>
-
-  <section class="project" style="--bg:#12302A; --fg:#F3E3C6">
-    <div>
-      <h3>Vale &amp; Orsett</h3>
-      <p>A law firm that starts with your problem. Choose what you need help with, and it shows the right lawyer and what to bring.</p>
-      <a class="open" href="projects/law-firm/index.html">Open Vale &amp; Orsett</a>
-    </div>
-    <div class="shots">
-      <img src="images/law-firm.jpg" width="1366" height="768" loading="lazy" alt="Vale &amp; Orsett on a laptop">
-      <img class="phone" src="images/law-firm-phone.jpg" width="390" height="844" loading="lazy" alt="Vale &amp; Orsett on a phone">
-    </div>
-  </section>
-
-  <section class="project" style="--bg:#E6E3DC; --fg:#2A1C19">
-    <div>
-      <h3>Sedef</h3>
-      <p>A website for a nail, lash and hair studio. The photos do the talking, and everything around them stays quiet.</p>
-      <p>The booking form only offers times when the whole treatment fits before closing.</p>
-      <a class="open" href="projects/beauty-studio/index.html">Open Sedef</a>
-    </div>
-    <div class="shots">
-      <img src="images/beauty-studio.jpg" width="1366" height="768" loading="lazy" alt="Sedef on a laptop">
-      <img class="phone" src="images/beauty-studio-phone.jpg" width="390" height="844" loading="lazy" alt="Sedef on a phone">
-    </div>
-  </section>
-
-  <section id="background">
-    <div class="cols">
-      <div>
-        <h2>Studies</h2>
-        <dl>
-          <div><dt>2025 to now</dt><dd><b>Data Science and Computer Engineering</b>Faculty of Natural Sciences, Tirana</dd></div>
-          <div><dt>2019 to 2024</dt><dd><b>Software development</b>Gjergj Canco, Tirana</dd></div>
-          <div><dt>2019 to 2024</dt><dd><b>Digital media, design, programming and animation</b>TUMO Tirana</dd></div>
-        </dl>
-      </div>
-      <div class="skills">
-        <h2>Tools I use</h2>
-        <p><b>Websites</b>HTML, CSS, JavaScript, React</p>
-        <p><b>Programming</b>Python, Java, C++, SQL</p>
-        <p><b>Design</b>Figma, Adobe</p>
-        <p><b>Languages</b>Albanian (native), English (C1)</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="contact" id="contact">
-    <h2>Have a project or a job in mind?</h2>
-    <a class="mail" href="mailto:jetonxara@gmail.com">jetonxara@gmail.com</a>
-    <div class="actions">
-      <button type="button" id="copy">Copy email</button>
-      <a href="https://github.com/jetonxara">GitHub profile</a>
-    </div>
-  </section>
+ <div id="pool" role="group" tabindex="0" aria-label="Liquid surface. Swipe across it, or press Space to reveal the engraving. P pauses movement."><canvas id="liquid" aria-hidden="true"></canvas></div>
+ <div class="opener">
+  <h1><span>Design</span><span><i>&amp;</i> Code</span></h1>
+  <div class="base"><div class="who"><b>Developer &amp; designer</b><br>Tirana, Albania</div>
+  <a href="#work" class="work">Explore work ↓</a></div>
+ </div>
+</section>
+<section id="work" tabindex="-1" aria-labelledby="work-title">
+<div class="workhead"><h2 id="work-title">Selected work<sup> (09)</sup></h2><div class="worktools"><button id="rock" aria-label="Pause posters">Ⅱ</button><button id="all" aria-haspopup="dialog">Project index <span aria-hidden="true">☰</span></button></div></div>
+ <div id="room" role="region" aria-roledescription="carousel" aria-label="Project covers" tabindex="0">
+   <div id="panels"></div>
+ </div>
+ <div class="controls">
+   <div class="browse"><button id="prev" aria-label="Previous project">←</button><span id="position"></span><button id="next" aria-label="Next project">→</button></div>
+   <div class="selection" aria-live="polite" aria-atomic="true"><h3 id="selected"></h3><p id="tag"></p></div>
+   <button id="open">Open project ↗</button>
+ </div>
+ <p class="drag">Drag to explore</p>
+</section>
+<section id="sites" aria-labelledby="sites-title">
+ <div class="siteshead"><h2 id="sites-title">Concept sites</h2><p>Four websites for invented businesses in Tirana.</p></div>
+ <div class="sitegrid">
+  <a href="https://jetonxara.github.io/projects/clothing-shop/" target="_blank" rel="noopener"><span class="mac"><img loading="lazy" width="1200" height="750" src="assets/site-clothing-shop.webp" alt="Fije clothing shop, with a clothesline and two people in overshirts"></span><h3>Fije</h3><i aria-hidden="true">↗</i><p>Clothing shop · collection, cart</p></a>
+  <a href="https://jetonxara.github.io/projects/bar/" target="_blank" rel="noopener"><span class="mac"><img loading="lazy" width="1200" height="750" src="assets/site-bar.webp" alt="Kthesa cocktail bar, with a red drink and an orange twist"></span><h3>Kthesa</h3><i aria-hidden="true">↗</i><p>Cocktail bar · drinks menu, reservations</p></a>
+  <a href="https://jetonxara.github.io/projects/law-firm/" target="_blank" rel="noopener"><span class="mac"><img loading="lazy" width="1200" height="750" src="assets/site-law-firm.webp" alt="Vale and Orsett law firm, with sunlit stone columns"></span><h3>Vale &amp; Orsett</h3><i aria-hidden="true">↗</i><p>Law firm · practice areas, consultations</p></a>
+  <a href="https://jetonxara.github.io/projects/beauty-studio/" target="_blank" rel="noopener"><span class="mac"><img loading="lazy" width="1200" height="750" src="assets/site-beauty-studio.webp" alt="Sedef beauty studio, with a close view of manicured hands"></span><h3>Sedef</h3><i aria-hidden="true">↗</i><p>Beauty studio · prices, appointments</p></a>
+ </div>
+</section>
+<section id="about" aria-labelledby="about-title">
+ <h2 id="about-title">Jeton Xara<span>.</span></h2>
+ <p>I’m a developer and designer based in Tirana. I co-own <a href="#project/arka">ARKA</a> and study Data Science and Computer Engineering. I like making things I can take apart, from a café till to a computer built from logic gates.</p>
+ <div class="aboutlinks"><a href="#how-i-work">How I work →</a><button id="lab" aria-haspopup="dialog">Play with the pin wall ↗</button></div>
+</section>
 </main>
+<main id="process" hidden>
+ <h1 id="how-i-work" tabindex="-1">How I work<span>.</span></h1>
+ <p class="lead">I start by figuring out what someone needs to do. At a busy café, that might be finding the right table in a second. That’s why the first thing you see in ARKA is the room itself.</p>
+ <section class="collab">
+  <h2>Where AI fits in<span>.</span></h2>
+  <p>I bring sketches and references. AI helps me turn them into working versions, from the artwork to the code. I try them, mark up what feels wrong and decide what stays. Here’s how that played out on this site.</p>
+  <div class="example">
+   <div class="decisions">
+    <button aria-pressed="true"><span>01</span>Think<i>↘</i></button>
+    <button aria-pressed="false"><span>02</span>Design<i>↘</i></button>
+    <button aria-pressed="false"><span>03</span>Build<i>↘</i></button>
+   </div>
+   <div class="sample" aria-live="polite">
+    <div><h3>One place for the work.</h3><p>I sketched my projects like records in a rack. I used AI to try a few ways of moving them. Seeing two galleries back to back made the decision easy. I kept the loose posters and gave them one set of controls.</p></div>
+    <div hidden><h3>A receipt for ARKA.</h3><p>I used AI to make the artwork for the exhibition posters. The curling receipt on ARKA hints at what the till does. Open the project and you’ll see the actual floor plan.</p></div>
+    <div hidden><h3>What happens after a swipe?</h3><p>I use Codex to help implement interactions and run browser checks. For this gallery, that means dragging a poster, opening a project and coming back to the same selection on a phone.</p></div>
+   </div>
+  </div>
+ </section>
+ <section class="toolkit"><h2>Tools I use<span>.</span></h2>
+  <dl>
+   <div><dt>Design</dt><dd>Figma &nbsp; Adobe &nbsp; Blender</dd></div>
+   <div><dt>Web</dt><dd>HTML &nbsp; CSS &nbsp; React &nbsp; WebAssembly</dd></div>
+   <div><dt>Programming</dt><dd>JavaScript &nbsp; Python &nbsp; Java &nbsp; C &nbsp; C++ &nbsp; Rust &nbsp; SQL</dd></div>
+   <div><dt>AI</dt><dd>ChatGPT &nbsp; Codex</dd></div>
+  </dl>
+ </section>
+ <section class="built"><h2>What I’ve built<span>.</span></h2>
+  <div class="figures">
+   <a href="#project/porta"><b>10,328</b>NAND gates in Porta’s 16-bit computer</a>
+   <a href="#project/fillo"><b>8</b>Interactive programming lessons in Albanian</a>
+   <a href="#project/timon"><b>40</b>Cars learning to drive together in Timon</a>
+  </div>
+  <a class="allwork" href="#work">See all nine projects →</a>
+ </section>
+</main>
+<footer id="contact"><p>Jeton Xara · Developer &amp; designer in Tirana</p><a href="mailto:jetonxara@gmail.com">jetonxara@gmail.com ↗</a><div><a href="https://github.com/jetonxara">GitHub ↗</a><a href="Jeton-Xara-CV.pdf" data-cv aria-haspopup="dialog">View CV ↗</a><a href="#home">Back to top ↑</a></div></footer>
+<dialog id="printer" aria-label="Jeton Xara CV">
+ <button id="dismiss" aria-label="Close CV">×</button>
+ <div class="press">
+  <button id="print" aria-label="Print a preview of Jeton Xara’s CV" aria-controls="paper" aria-expanded="false"><span><svg viewBox="0 0 64 32" aria-hidden="true"><path fill="currentColor" d="M20 1H29L23.5 20Q21 31 9 31H0L2.5 23H9.5Q14 23 15.4 18ZM31 1H41L45.5 9L53.5 1H64L49 16L57.5 31H47.5L42.8 22.5L34.4 31H23L39 15.3Z"/></svg><i></i></span></button>
+  <div class="output"><a id="paper" href="Jeton-Xara-CV.pdf" target="_blank" rel="noopener" inert><img src="assets/cv.png" alt="Open Jeton Xara’s CV as a PDF in a new tab" width="884" height="1250"></a></div>
+  <div id="printText" aria-live="polite">Press the printer to reveal my CV</div>
+  <a class="pdf" href="Jeton-Xara-CV.pdf" target="_blank" rel="noopener">Open PDF ↗</a>
+ </div>
+</dialog>
+<dialog id="directory" aria-labelledby="directoryName"><div><h2 id="directoryName">Project index</h2><button id="close">Close ×</button></div><div id="links"></div></dialog>
+<dialog id="installation" aria-label="Pin wall">
+<header><button id="signature" aria-label="Form JX"><svg viewBox="0 0 64 32" aria-hidden="true"><path fill="currentColor" d="M20 1H29L23.5 20Q21 31 9 31H0L2.5 23H9.5Q14 23 15.4 18ZM31 1H41L45.5 9L53.5 1H64L49 16L57.5 31H47.5L42.8 22.5L34.4 31H23L39 15.3Z"/></svg></button><button id="leave">Close ×</button></header>
+<div class="frame" role="group" tabindex="0" aria-label="Interactive pin wall. Use arrow keys to move and space to ripple.">
+<div class="well"><canvas aria-hidden="true"></canvas></div>
+<i class="bolt tl"></i><i class="bolt tr"></i><i class="bolt bl"></i><i class="bolt br"></i>
+</div>
 
-<script>
-// Hero slider: move the cut between the design layer and the code layer
-const hero = document.querySelector('.hero');
-hero.querySelector('input').addEventListener('input', e => hero.style.setProperty('--v', e.target.value / 100));
+<div class="hint"><span>Move across the pins</span><button id="pause" aria-label="Pause motion"></button></div></dialog>
+<article id="case" hidden></article>
+<script src="projects.js"></script>
+<script src="studies.js"></script><script src="offline.js"></script><script src="exhibit.js"></script>
+<script src="pins.js"></script><script src="atelier.js"></script>
+<script src="assets/surfaces.js"></script><script src="liquid.js"></script><script src="hero.js"></script>
+</body></html>
 
-// Copy the email address and confirm it on the button
-const copy = document.getElementById('copy');
-copy.addEventListener('click', async () => {
-  try {
-    await navigator.clipboard.writeText('jetonxara@gmail.com');
-    copy.textContent = 'Email copied';
-  } catch {
-    copy.textContent = 'Press and hold the address to copy it';
-  }
-  setTimeout(() => copy.textContent = 'Copy email', 2500);
-});
-</script>
-</body>
-</html>
