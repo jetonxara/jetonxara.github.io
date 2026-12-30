@@ -1,5 +1,5 @@
 #show{height:100svh;min-height:490px;isolation:isolate;background:#f4f2f3}
-#pool{position:absolute;inset:0;background:url(assets/surface.webp) 50%/cover;touch-action:pan-y pinch-zoom;user-select:none;outline-offset:-6px;cursor:default}
+#pool{position:absolute;inset:0;touch-action:pan-y pinch-zoom;user-select:none;outline-offset:-6px;cursor:default}
 #pool:focus:not(:focus-visible){outline:none}
 #show .opener h1{font-size:min(12.2vw,18svh);top:max(13%,var(--nav));letter-spacing:-.062em}
 #show .base{bottom:max(4.6svh,env(safe-area-inset-bottom));font-size:clamp(16px,1.36vw,26px)}
@@ -17,5 +17,3 @@ body.atSurface .mast{background:transparent}
  #show .work{font-size:14px}
  #show .base{font-size:13px}
 }
-/* The jelly at rest, until the moving one is ready */
-@media(max-aspect-ratio:9/10){#pool{background-image:url(assets/m-surface.webp)}}
