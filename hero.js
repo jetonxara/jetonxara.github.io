@@ -3,52 +3,42 @@
  const $=byId,hero=$('show'),pool=$('pool')
  let canvas=$('liquid'),gl,fluid,plain,active=false,frame=0,then=0,time=0
  let width,height,ready=false,freeze=false,busy=0,late=0
- const {min,max,hypot,exp}=Math,STEP=1/60
- // The pointer pulls a round brush behind it. Everything is measured in heights of the screen
- let aim=null,brush=null
+ const {min,max}=Math,STEP=1/60
+ // The pointer pulls the jelly. Everything is measured in heights of the screen
+ let aim=null
  const art=new Image()
  art.src=surface
  pool.onkeydown=e=>{
   if(e.key===' '){e.preventDefault();sweep()}
   if(e.key.toLowerCase()==='p'){freeze=!freeze;wake()}
  }
- function point(u,v,tap){
-  const x=u*width/height,y=v,now=performance.now()
-  if(!brush||now-aim.at>260)brush={x,y,r:0,s:0,speed:0}
-  aim={x,y,at:now,tap:tap?now:aim?.tap||0}
+ function point(u,v,tap,hold){
+  const now=performance.now()
+  aim={x:u*width/height,y:v,at:now,until:now+(hold||420)}
+  if(tap)fluid?.tap()
   busy=now;wake()
  }
- // One sweep on arrival shows that the surface moves and what is under it.
- function sweep(first){
-  if(!ready||!active||first&&(freeze||reduced.matches||scrollY>height*.3||aim))return
+ // The space bar pulls the jelly from one side to the other
+ function sweep(){
+  if(!ready||!active)return
   let start=0
   requestAnimationFrame(function step(now){
    if(!active)return
    start||=now
-   const k=limit01((now-start)/1300),e=k*k*(3-2*k)
-   point(.14+.72*e,.49+.07*Math.sin(k*6.3))
+   const k=limit01((now-start)/1500),e=k*k*(3-2*k)
+   point(.16+.68*e,.47+.07*Math.sin(k*6.3))
    if(k<1)requestAnimationFrame(step)
   })
  }
- function follow(now){
-  const was={...brush},pull=1-exp(-STEP*24),wide=min(1,width/height*1.15)
-  brush.x+=(aim.x-brush.x)*pull;brush.y+=(aim.y-brush.y)*pull
-  const speed=hypot(brush.x-was.x,brush.y-was.y)/STEP
-  brush.speed+=(speed-brush.speed)*.22
-  const tap=now-aim.tap<150,k=min(1,brush.speed/2.1)
-  const r=(tap?.14:.024+.205*k**.8)*wide
-  brush.r+=(r-brush.r)*.3;brush.s=tap||brush.speed>.045?1:0
-  if(!was.s)was.r=brush.r
-  return was
- }
- const nobody={x:0,y:0,r:.01,s:0}
  function trace(e){
   if(!ready||!e.isPrimary||!pool.contains(e.target))return
   const bounds=hero.getBoundingClientRect()
-  point((e.clientX-bounds.left)/width,1-(e.clientY-bounds.top)/height,e.type==='pointerdown')
+  // A mouse that rests keeps its hold. A finger lets go when it leaves the screen
+  point((e.clientX-bounds.left)/width,1-(e.clientY-bounds.top)/height,e.type==='pointerdown',e.pointerType==='mouse'?6000:900)
  }
  hero.addEventListener('pointermove',trace,{passive:true})
  hero.addEventListener('pointerdown',trace,{passive:true})
+ for(const n of ['pointerleave','pointercancel','pointerup'])hero.addEventListener(n,e=>{if(aim&&(n!=='pointerup'||e.pointerType!=='mouse'))aim.until=min(aim.until,performance.now()+120)},{passive:true})
  function resize(){
   width=hero.clientWidth;height=hero.clientHeight
   if(!width||!height||!ready)return
@@ -64,21 +54,17 @@
   frame=0
   if(!active||!width||!height||document.hidden||document.querySelector('dialog[open]'))return
   const dt=min(.05,max(0,(now-then)*.001));then=now
-  const still=!!plain||reduced.matches||freeze,moving=now-busy<7000
+  const still=!!plain||reduced.matches||freeze,moving=now-busy<11000
   if(!still)time+=dt
   if(plain)plain.draw(now,aim)
   else{
    // Fixed steps, so the liquid behaves the same on every screen
-   if(moving)for(late=min(late+dt,STEP*3);late>=STEP;late-=STEP){
-    const near=aim&&now-aim.at<200,was=near?follow(now):nobody
-    if(!near&&brush)brush=null
-    fluid.step(time,STEP,was,near?brush:nobody)
-   }
+   if(moving||!still)for(late=min(late+dt,STEP*3);late>=STEP;late-=STEP)fluid.step(time,STEP,aim&&now<aim.until?aim:null)
    fluid.draw(time)
   }
   if(!still||moving)wake()
  }
- // Without a capable graphics card two pictures take over, and the pointer uncovers the second.
+ // Without a capable graphics card two pictures take over: the jelly at rest, and the bare stone that the pointer uncovers.
  function fallback(){
   fluid=null
   if(gl){const fresh=canvas.cloneNode();canvas.replaceWith(fresh);canvas=fresh;gl=null}
@@ -109,7 +95,7 @@
   fluid=gl&&porcelain(gl,art)
   if(!fluid){fallback();return}
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback()},{once:true})
-  ready=true;resize();setTimeout(()=>sweep(true),900)
+  ready=true;resize()
  }).catch(e=>{console.warn('Liquid fallback',e);fallback()})
  new ResizeObserver(resize).observe(hero)
  new IntersectionObserver(([r])=>{active=r.isIntersecting;wake()}).observe(hero)
