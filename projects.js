@@ -1,12 +1,12 @@
 const base='https://jetonxara.github.io/projects/'
 const projects=[
 {
- id:'arka',name:'ARKA',type:'Café till & table management',status:'Interactive demo',url:'https://app.arka-al.workers.dev/demo/',cta:'Try the demo',
+ id:'arka',name:'ARKA',type:'Café till & table management',status:'Web app',url:'https://app.arka-al.workers.dev/',cta:'Visit ARKA',
  colors:['#0a3326','#cdf163','#f5f4eb'],title:'A till that looks like the room.',
  story:'ARKA is a till and management platform for bars, cafés and shops. When a waiter walks back to a busy table, the fastest way to recognise it can be its position in the room.',
  design:'The business draws its layout. ARKA turns it into a 3D floor plan and puts the open bills on the tables. Staff can switch between the plan and a list. A receipt with a cut edge carries the A in the app icon.',
  build:'A sale connects the table, the current shift and the ingredients in stock. The till supports offline orders, so a loss of connectivity doesn’t have to stop service. The public demo keeps an example café in the browser. Its data is separate from a real business.',
- action:'Find a table on the floor plan. Add an item, then go back to the room and check the bill.',caption:'The café floor plan with open tables and their running totals.',tech:'3D floor plan · Offline sales · Private source'
+ action:'Choose Try the demo on the ARKA website and find a table on the floor plan. Add an item, then go back to the room and check the bill.',caption:'The café floor plan with open tables and their running totals.',tech:'3D floor plan · Offline sales · Private source'
 },
 {
  id:'porta',name:'Porta',type:'16-bit computer',status:'Simulator',url:base+'porta/',cta:'Run Porta',
@@ -65,7 +65,7 @@ const projects=[
  action:'Compare the desktop styles in the tour, or inspect the startup and package code in the repository.',caption:'The Dock style with a file manager, editor and terminal.',tech:'Linux · Rust · C'
 },
 {
- id:'rezervo',name:'Rezervo',type:'Appointment booking',status:'Public beta',url:'https://rezervo.arka-al.workers.dev/',cta:'Explore Rezervo',
+ id:'rezervo',name:'Rezervo',type:'Appointment booking',status:'Public beta',url:'https://rezervo.pages.dev/',cta:'Explore Rezervo',
  colors:['#caeddd','#045548','#f9f5ea'],title:'One free slot, one booking.',
  story:'A client needs a time that works. A salon needs to know who is working, how long each service takes and which appointments are already in the diary. Rezervo connects the two views.',
  design:'Clients choose a service, a person and a time through a booking link. On the other side, the team sees the day’s appointments, remaining gaps and totals together.',

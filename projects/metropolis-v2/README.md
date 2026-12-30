@@ -1,6 +1,6 @@
 # Metropolis V2.1
 
-Tirana in 3D, as a miniature and for real, with one camera, one sun and one set of changes.
+Tirana in 3D as a miniature, with one camera, one sun and one set of changes.
 
 **Open it:** https://jetonxara.github.io/projects/metropolis-v2/
 
@@ -11,7 +11,7 @@ Tirana in 3D, as a miniature and for real, with one camera, one sun and one set 
 - **Places:** 14 landmarks with history, facts, sources and photos, in Albanian and English, and a tour of the city
 - **Fly:** a small plane over the city
 
-The miniature opens straight away. The real city is Google's 3D model, streamed through Cesium ion, and asks for a free Cesium key once; the key stays in your browser. Phones get a light version made of pictures and a flat street map.
+The miniature opens straight away and needs no key or account. A second view, the real city, is Google's 3D model streamed through Cesium ion. It appears only when the owner of the website has put a key in config.js. Phones get a light version made of pictures and a flat street map.
 
 The traffic is a simulation, not live. Noise and walking minutes are calculations, and heights missing from the map are estimates. The app says so where it matters, and all sources are under Credits.
 

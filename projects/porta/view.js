@@ -312,7 +312,7 @@ const still = () => { waves = null; d = v; fresh.fill(0); dirty = true; };
 function load(p, start) {
   if (p.system) return boot(start);
   document.body.classList.remove('system', 'live');
-  tour = null; still(); program = { ...p, ...assemble(p.text) }; memory.words.fill(0); memory.words.set(program.words); machine.reset(); playing = false; paintbox = 0;
+  holder = null; tour = null; still(); program = { ...p, ...assemble(p.text) }; memory.words.fill(0); memory.words.set(program.words); machine.reset(); playing = false; paintbox = 0;
   lineOf = []; rows = {}; let li = 0; const list = $('code'); list.textContent = '';
   program.lines.forEach((l, i) => {
     if (!l.size) return;
@@ -342,7 +342,7 @@ function loadDisk() {
 function boot(start) {
   booted = false;
   if (!vatra) { vatra = buildVatra(); vatra.system.text = vatra.system.source.split('\n'); loadDisk(); }
-  tour = null; still(); program = { id: 'vatra', name: 'Vatra', system: vatra.system, words: vatra.words.subarray(0, vatra.system.end) };
+  holder = null; tour = null; still(); program = { id: 'vatra', name: 'Vatra', system: vatra.system, words: vatra.words.subarray(0, vatra.system.end) };
   memory.words.set(vatra.words); memory.typed.length = 0; memory.start(); graphics.reset(); sharp(); memory.words[MOUSEX] = 900; memory.words[MOUSEY] = 520; machine.reset(); playing = false; paintbox = 0; buttonsHeld = 0; opened = 0;
   document.body.classList.remove('keys'); document.body.classList.add('system'); $('about').textContent = 'This is the part of Vatra that is running, in its own Fillo source.';
   for (const b of document.querySelectorAll('.programs button')) b.setAttribute('aria-pressed', b.dataset.p === 'vatra');
@@ -363,7 +363,7 @@ function runQuick(t) {
   if (program.system && opened < 2 && t - born > 2300 + opened * 700) memory.words[OPEN] = [8, 103][opened++];
 }
 const stopAt = chip.flops.findIndex(f => f[1] === chip.stop), v0stop = () => runner.bits[stopAt] === 1;
-for (const p of [{ id: 'vatra', name: 'Vatra', system: true }, ...PROGRAMS]) { const b = document.createElement('button'); b.textContent = p.name; b.dataset.p = p.id; b.onclick = () => { if (p.system) $('speed').value = 'full'; load(p, p.keys || p.system); if (p.system) goTo(VIEWS.screen[1](), 'screen'); else if (level === 'screen' || !level) goTo(VIEWS.all[1](), 'all'); if (p.keys) { $('speed').value = 'full'; if (W < 600) goTo(VIEWS.screen[1](), 'screen'); } }; document.querySelector('.programs').append(b); }
+for (const p of [{ id: 'vatra', name: 'Vatra', system: true }, ...PROGRAMS]) { const b = document.createElement('button'); b.textContent = p.name; b.dataset.p = p.id; b.onclick = () => { if (p.system || p.keys) $('speed').value = 'full'; load(p, p.keys || p.system); if (p.system) goTo(VIEWS.screen[1](), 'screen'); else if (level === 'screen' || !level) goTo(VIEWS.all[1](), 'all'); if (p.keys && W < 600) goTo(VIEWS.screen[1](), 'screen'); }; document.querySelector('.programs').append(b); }
 const live = () => document.body.classList.toggle('live', !!program.system && playing && quick());
 let born = 0;
 const restart = () => { if (quick()) takeOver(); if (program.system && !opened) born = performance.now(); spent = 0; since = performance.now(); doneThen = machine.done; lastSay = 0; rest = 0; };

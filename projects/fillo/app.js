@@ -166,11 +166,11 @@ let chat = [], brain = null, lastAnswer = null, mine = null;
 const ideas = [['Vizato një lule rozë', 'Draw a pink flower'], ['Bëj lojën e gjarprit', 'Make the snake game'], ['Çfarë bën përsërit?', 'What does përsërit do?'], ['Rregullo kodin tim', 'Fix my code']];
 function showTab(name) {
   for (const x of ['lessons', 'helper']) { $('tab-' + x).setAttribute('aria-selected', x === name); $('tab-' + x).tabIndex = x === name ? 0 : -1; $('panel-' + x).hidden = x !== name; }
-  if (name === 'helper') { wake(); if (!small) $('wish').focus({ preventScroll: true }); }
+  if (name === 'helper') { wake().catch(() => {}); if (!small) $('wish').focus({ preventScroll: true }); }
 }
-// The brain is loaded only when somebody opens the helper
+// The brain is loaded only when somebody opens the helper. After a failed download the next question tries again
 function wake() {
-  return brain ??= new Promise((ok, no) => { const ready = () => ok(Brain.load(MODEL)); if (typeof MODEL !== 'undefined') return ready(); const s = document.createElement('script'); s.src = 'ai/model.js'; s.onload = ready; s.onerror = no; document.head.append(s); });
+  return brain ??= new Promise((ok, no) => { const ready = () => ok(Brain.load(MODEL)); if (typeof MODEL !== 'undefined') return ready(); const s = document.createElement('script'); s.src = 'ai/model.js'; s.onload = ready; s.onerror = () => { brain = null; s.remove(); no(new Error('The helper did not load')); }; document.head.append(s); });
 }
 function drawChat() {
   $('wish').placeholder = t('helperPlace'); $('wish').setAttribute('aria-label', t('helperTab'));
@@ -188,9 +188,9 @@ function drawChat() {
 }
 async function wish(text) {
   text = text.trim(); if (!text) return;
-  chat.push({ mine: true, text }, { text: t('loading') }); drawChat();
-  const model = await wake(), reply = Helper.answer(model, text, lang, { last: lastAnswer, source: code.value });
-  if (reply.details) lastAnswer = reply; chat[chat.length - 1] = reply; if (chat.length > 40) chat = chat.slice(-40); drawChat();
+  const waiting = { text: t('loading') }; chat.push({ mine: true, text }, waiting); drawChat();
+  const model = await wake().catch(() => null), reply = model ? Helper.answer(model, text, lang, { last: lastAnswer, source: code.value }) : { text: t('helperFail') };
+  if (reply.details) lastAnswer = reply; const at = chat.indexOf(waiting); if (at >= 0) chat[at] = reply; if (chat.length > 40) chat = chat.slice(-40); drawChat();
   const all = $('chat').children, asked = all[all.length - 2]; $('chat').scrollTop = asked.offsetTop - $('chat').offsetTop - 8;   // show the answer from its start
 }
 $('ask-helper').onsubmit = e => { e.preventDefault(); const text = $('wish').value; $('wish').value = ''; wish(text); };
