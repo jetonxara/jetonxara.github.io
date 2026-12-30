@@ -6,6 +6,8 @@
  const {min,max,hypot,exp}=Math,STEP=1/60
  // The pointer pulls a round brush behind it. Everything is measured in heights of the screen
  let aim=null,brush=null
+ // The next sweep by itself, the last real touch, and which way the sweep goes
+ let next=Infinity,touched=0,sweeping=false,turn=0
  const art=new Image()
  art.src=surface
  pool.onkeydown=e=>{
@@ -18,18 +20,25 @@
   aim={x,y,at:now,tap:tap?now:aim?.tap||0}
   busy=now;wake()
  }
- // One sweep on arrival shows that the surface moves and what is under it.
- function sweep(first){
-  if(!ready||!active||first&&(freeze||reduced.matches||scrollY>height*.3||aim))return
+ // A sweep shows that the surface moves and what is under it. It comes back every few
+ // seconds while nobody touches the liquid, so the opening is never white for long.
+ // Jeton wants it also when the device asks for reduced motion. P stops it.
+ function sweep(alone){
+  if(!ready||!active||sweeping||alone&&(freeze||scrollY>height*.3||document.hidden||document.querySelector('dialog[open]')))return
+  const back=turn++%2,began=performance.now()
   let start=0
+  sweeping=true
   requestAnimationFrame(function step(now){
-   if(!active)return
    start||=now
    const k=limit01((now-start)/1300),e=k*k*(3-2*k)
-   point(.14+.72*e,.49+.07*Math.sin(k*6.3))
-   if(k<1)requestAnimationFrame(step)
+   // A real pointer takes over at once
+   if(!active||touched>began||alone&&freeze||k===1){sweeping=false;next=max(next,performance.now()+2000);return}
+   point(back?.86-.72*e:.14+.72*e,.49+.07*Math.sin(k*6.3))
+   requestAnimationFrame(step)
   })
+  next=began+3300
  }
+ setInterval(()=>{if(performance.now()>next)sweep(true)},250)
  function follow(now){
   const was={...brush},pull=1-exp(-STEP*24),wide=min(1,width/height*1.15)
   brush.x+=(aim.x-brush.x)*pull;brush.y+=(aim.y-brush.y)*pull
@@ -44,6 +53,7 @@
  const nobody={x:0,y:0,r:.01,s:0}
  function trace(e){
   if(!ready||!e.isPrimary||!pool.contains(e.target))return
+  touched=performance.now();next=touched+4000
   const bounds=hero.getBoundingClientRect()
   point((e.clientX-bounds.left)/width,1-(e.clientY-bounds.top)/height,e.type==='pointerdown')
  }
@@ -102,14 +112,14 @@
     g.clip();slide(1);g.restore()
    }
   }
-  ready=true;resize()
+  ready=true;resize();next=performance.now()+900
  }
  art.decode().then(()=>{
   gl=canvas.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'})
   fluid=gl&&porcelain(gl,art)
   if(!fluid){fallback();return}
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback()},{once:true})
-  ready=true;resize();setTimeout(()=>sweep(true),900)
+  ready=true;resize();next=performance.now()+900
  }).catch(e=>{console.warn('Liquid fallback',e);fallback()})
  new ResizeObserver(resize).observe(hero)
  new IntersectionObserver(([r])=>{active=r.isIntersecting;wake()}).observe(hero)
